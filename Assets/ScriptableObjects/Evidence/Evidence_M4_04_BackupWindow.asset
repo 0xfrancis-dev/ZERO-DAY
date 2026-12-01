@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M4_04_BackupWindow
+  m_EditorClassIdentifier: 
+  evidenceId: M4-E4
+  displayName: Scheduled Backup Window
+  category: 9
+  description: Nightly backup traffic from the backup server.
+  riskSignificance: 0
+  isIndicator: 0
+  investigationRelevance: Large transfers between 01:00 and 02:00 from BACKUP-01
+    are expected and documented. This traffic is unrelated to SRV-APP-02.
+  rawData: 'SOURCE: BACKUP-01
+
+    WINDOW: 01:00-02:00 daily
+
+    VOLUME: about 180
+    GB
+
+    STATUS: COMPLETED, EXPECTED'

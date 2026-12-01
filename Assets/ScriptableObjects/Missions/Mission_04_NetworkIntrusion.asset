@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8210d119978ce30488281f5d265e80fb, type: 3}
+  m_Name: Mission_04_NetworkIntrusion
+  m_EditorClassIdentifier: 
+  missionId: 4
+  title: Network Intrusion
+  subtitle: Lateral movement
+  conceptsTaught: Network intrusion detection, reconnaissance, lateral movement,
+    containment
+  briefing: It is just after 03:00. An application server is behaving like an attacker's
+    staging post. Establish whether the activity is genuine and decide how to contain
+    it without breaking the wider network.
+  briefingDialogue:
+  - speaker: SUPERVISOR ELENA VOSS
+    text: Night shift only. You are the senior analyst on call, Analyst.
+  - speaker: SENIOR ANALYST MARCUS HALE
+    text: Remember there are legitimate scanners and backups at night. Match each
+      one against its schedule.
+  debriefDialogue:
+  - speaker: SENIOR ANALYST MARCUS HALE
+    text: That server's address was 10.20.8.12. Keep it in mind.
+  - speaker: SUPERVISOR ELENA VOSS
+    text: Whoever is inside is now hunting for privileged accounts. Be ready.
+  alertTitle: Internal server scanning restricted segments
+  alertDescription: SRV-APP-02 is generating abnormal internal traffic and repeatedly
+    attempting to reach services it has never used.
+  affectedTarget: SRV-APP-02 (10.20.8.12)
+  alertSeverity: 2
+  initialThreatLevel: 2
+  simulationStartTime: 03:05:00
+  detectionTime: 03:07:51
+  evidence:
+  - {fileID: 11400000, guid: 7f330c067c3a50c439069a01b7e7adfd, type: 2}
+  - {fileID: 11400000, guid: 4af9d3e378470144c87309f35e399224, type: 2}
+  - {fileID: 11400000, guid: 592f9e56b08b96245962388b0c0af4db, type: 2}
+  - {fileID: 11400000, guid: 928b2c16eb6cde347a23832fc18f6093, type: 2}
+  - {fileID: 11400000, guid: 7f06eaeffdc4ad649801eac02625ed5e, type: 2}
+  incidentSummary: A compromised internal server is port scanning, probing restricted
+    services and staging data, consistent with a network intrusion.
+  recommendedActionText: Isolate the compromised server, preserve evidence and review
+    the credentials used from it.
+  correctResponseExplanation: The compromised server is the attacker's foothold.
+    Isolating it contains the reconnaissance and the data staging in a single action.
+  expectedDecision: 3
+  partialDecision: 1
+  outcomes:
+  - decision: 3
+    outcomeText: SRV-APP-02 was cut off from the internal network. The scanning stopped,
+      the staging transfer ended, and the server was kept intact for forensic analysis.
+    explanation: Correct. The server itself is compromised and acting as the attacker's
+      foothold. Isolating it contains the intrusion and stops lateral movement.
+    resultingThreatLevel: 0
+    resultingSystemStatus: 0
+    resultingNetworkStatus: 1
+    resolvesAlert: 1
+  - decision: 1
+    outcomeText: You blocked the server's access to the restricted services, which
+      stopped the denied attempts, but the server could still scan other segments
+      and move data to the staging share.
+    explanation: Partly effective. Blocking specific services closes one door, but
+      the compromised server remained connected and free to probe elsewhere.
+    resultingThreatLevel: 1
+    resultingSystemStatus: 1
+    resultingNetworkStatus: 1
+    resolvesAlert: 1
+  - decision: 2
+    outcomeText: The server kept scanning. By morning the attacker had mapped the
+      database subnet and obtained administrative credentials for a finance server.
+    explanation: Incorrect. Port scanning, repeated restricted-service attempts and
+      heavy internal transfers together describe a compromised internal host performing
+      reconnaissance.
+    resultingThreatLevel: 3
+    resultingSystemStatus: 2
+    resultingNetworkStatus: 3
+    resolvesAlert: 0
+  targetTimeSeconds: 330

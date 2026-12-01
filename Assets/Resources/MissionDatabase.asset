@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb24a564e88a9d24d94264b6fbd50e80, type: 3}
+  m_Name: MissionDatabase
+  m_EditorClassIdentifier: 
+  missions:
+  - {fileID: 11400000, guid: d180b9b8310203742b1ec7b721640e9f, type: 2}
+  - {fileID: 11400000, guid: db74bb9c3c9db234c8ab827208f2c8cf, type: 2}
+  - {fileID: 11400000, guid: b52089256de7ddf42acc8dbd255b3db5, type: 2}
+  - {fileID: 11400000, guid: ef440736d9cac914587072d080747abb, type: 2}
+  - {fileID: 11400000, guid: df2b33e0c98a91745abbac63ce31fcef, type: 2}

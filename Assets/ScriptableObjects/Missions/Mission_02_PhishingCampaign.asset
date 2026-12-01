@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8210d119978ce30488281f5d265e80fb, type: 3}
+  m_Name: Mission_02_PhishingCampaign
+  m_EditorClassIdentifier: 
+  missionId: 2
+  title: Phishing Campaign
+  subtitle: Credential harvesting
+  conceptsTaught: Phishing, spoofed domains, link inspection, social engineering
+  briefing: A moment ago the mail gateway delivered an urgent password email to 212
+    employees, and three have already clicked the link. Examine the message, decide
+    whether it is genuine, and stop it spreading.
+  briefingDialogue:
+  - speaker: SUPERVISOR ELENA VOSS
+    text: The helpdesk is flooded with questions about a password email. Check it
+      before anyone else clicks.
+  - speaker: SENIOR ANALYST MARCUS HALE
+    text: Look at the headers and the real link destination, never the display name.
+  debriefDialogue:
+  - speaker: SUPERVISOR ELENA VOSS
+    text: Look-alike domain, hosted by the same provider as yesterday's login. Someone
+      is building a campaign against us.
+  - speaker: SENIOR ANALYST MARCUS HALE
+    text: Always check where a link really goes. The label means nothing.
+  alertTitle: Credential-harvesting email delivered to staff
+  alertDescription: The mail gateway delivered an urgent password-verification email
+    to 212 employees. Three recipients have already clicked the link.
+  affectedTarget: All-staff mailbox group (212 recipients)
+  alertSeverity: 2
+  initialThreatLevel: 1
+  simulationStartTime: 09:14:00
+  detectionTime: 09:15:42
+  evidence:
+  - {fileID: 11400000, guid: e0bf4c91e53e9e5469bdf204f0a4efeb, type: 2}
+  - {fileID: 11400000, guid: a1a7fb64be23c3b49a03f7aa6c204a80, type: 2}
+  - {fileID: 11400000, guid: 026f02494d25be84f8be6c1240f76d84, type: 2}
+  - {fileID: 11400000, guid: a40d5b0b167cbd847a7d7624b82c221f, type: 2}
+  - {fileID: 11400000, guid: bcc8a99fb8c39b94eb0feadb1aadc9c2, type: 2}
+  incidentSummary: A spoofed look-alike domain delivered an urgent credential-harvesting
+    email with a deceptive link, consistent with a phishing campaign.
+  recommendedActionText: Block the sender domain and link, recall the email, and
+    reset credentials for anyone who clicked.
+  correctResponseExplanation: The campaign is the problem, not any single device.
+    Blocking the malicious domain, link and sender stops every recipient from being
+    harmed.
+  expectedDecision: 1
+  partialDecision: 3
+  outcomes:
+  - decision: 1
+    outcomeText: The look-alike domain was blocked at the gateway and the message
+      recalled from all 212 mailboxes. The three users who clicked were forced to
+      reset their passwords before any account was misused.
+    explanation: Correct. Blocking the sender, link and domain stops the campaign
+      at its source and protects everyone who has not yet clicked.
+    resultingThreatLevel: 0
+    resultingSystemStatus: 0
+    resultingNetworkStatus: 0
+    resolvesAlert: 1
+  - decision: 3
+    outcomeText: You isolated the first clicker's workstation, which stopped that
+      machine communicating, but the email stayed in the other mailboxes and the
+      fake site stayed reachable. Eleven more staff submitted their passwords before
+      the domain was blocked.
+    explanation: Partly effective. Isolating one device contained a single victim
+      but did not remove the phishing message or block the malicious domain. The
+      campaign itself needed to be stopped.
+    resultingThreatLevel: 1
+    resultingSystemStatus: 1
+    resultingNetworkStatus: 1
+    resolvesAlert: 1
+  - decision: 2
+    outcomeText: The messages stayed in every inbox. Nine employees entered their
+      credentials on the fake page, and the attacker began using them within the
+      hour.
+    explanation: Incorrect. A spoofed domain, a deceptive link and an urgent credential
+      request are textbook phishing indicators. Allowing the email to stand put every
+      recipient at risk.
+    resultingThreatLevel: 3
+    resultingSystemStatus: 2
+    resultingNetworkStatus: 3
+    resolvesAlert: 0
+  targetTimeSeconds: 270

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M2_04_MaintenanceNotice
+  m_EditorClassIdentifier: 
+  evidenceId: M2-E4
+  displayName: Legitimate IT Maintenance Notice
+  category: 4
+  description: A separate message sent earlier today by the IT team.
+  riskSignificance: 0
+  isIndicator: 0
+  investigationRelevance: This notice comes from the real domain, passes SPF and
+    DKIM, and contains no credential request. It is genuine and shows what legitimate
+    IT email looks like.
+  rawData: 'FROM: IT Operations <itops@nexus-corp.example>
+
+    SPF: PASS
+
+    DKIM:
+    PASS
+
+    SUBJECT: Scheduled maintenance Saturday 22:00
+
+    LINKS: none'

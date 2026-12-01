@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M1_02_AuthFailures
+  m_EditorClassIdentifier: 
+  evidenceId: M1-E2
+  displayName: Repeated Authentication Failures
+  category: 2
+  description: Failed login attempts against the account in the minutes before the
+    successful login.
+  riskSignificance: 2
+  isIndicator: 1
+  investigationRelevance: Fourteen failures in four minutes from one address, followed
+    by a success, is the classic pattern of password guessing or credential stuffing
+    that finally worked.
+  rawData: 'ACCOUNT: j.alvarez
+
+    14:27:12 LOGIN FAILED (bad password) 203.0.113.47
+
+    14:27:31
+    LOGIN FAILED (bad password) 203.0.113.47
+
+    ... 11 further failures ...
+
+    14:31:20
+    LOGIN FAILED (bad password) 203.0.113.47
+
+    14:31:47 LOGIN SUCCESS 203.0.113.47
+
+    TOTAL
+    FAILURES IN 4 MINUTES: 14'

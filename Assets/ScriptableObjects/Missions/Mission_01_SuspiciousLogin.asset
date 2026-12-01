@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8210d119978ce30488281f5d265e80fb, type: 3}
+  m_Name: Mission_01_SuspiciousLogin
+  m_EditorClassIdentifier: 
+  missionId: 1
+  title: Suspicious Login
+  subtitle: Compromised credentials
+  conceptsTaught: Authentication attacks, suspicious logins, device and location
+    anomalies
+  briefing: 'Welcome to the NEXUS Security Operations Center, Analyst. Your first
+    alert has just landed: a privileged account signed in successfully from a device
+    we have never seen, immediately after a burst of failed attempts. Examine the
+    evidence, decide how to respond, and document your reasoning.'
+  briefingDialogue:
+  - speaker: SUPERVISOR ELENA VOSS
+    text: You are up, Analyst. The Finance Director's account just triggered a high-severity
+      alert.
+  - speaker: SENIOR ANALYST MARCUS HALE
+    text: Do not trust the alert title alone. Open each piece of evidence, ask whether
+      it fits the user's normal behaviour, and flag what does not.
+  debriefDialogue:
+  - speaker: SUPERVISOR ELENA VOSS
+    text: 'That login was the first move in something bigger. Stay sharp, Analyst:
+      another alert is already queuing.'
+  - speaker: SENIOR ANALYST MARCUS HALE
+    text: Failures, then a success from a new device. Burn that pattern into your
+      memory.
+  alertTitle: Privileged login from unrecognised device
+  alertDescription: The Finance Director's account authenticated successfully from
+    an unfamiliar device and location after repeated failed login attempts.
+  affectedTarget: j.alvarez (Finance Director, privileged account)
+  alertSeverity: 2
+  initialThreatLevel: 1
+  simulationStartTime: 14:32:00
+  detectionTime: 14:32:08
+  evidence:
+  - {fileID: 11400000, guid: 9bac83d2dd3a2fe419c032d5be7bd251, type: 2}
+  - {fileID: 11400000, guid: 196958492801f3847a03d6aaf05881cb, type: 2}
+  - {fileID: 11400000, guid: 03d3d3d3bbfb9e9418ebf949ed56eb46, type: 2}
+  - {fileID: 11400000, guid: 2b05e855e5402ce4c9e03c25704e376b, type: 2}
+  - {fileID: 11400000, guid: efa9f558af1ee534dbbfb36b9a4805c6, type: 2}
+  incidentSummary: Credential guessing against a privileged account was followed
+    by a successful login from an unfamiliar device and location, consistent with
+    account compromise.
+  recommendedActionText: Terminate the session, block the source address and force
+    a credential reset.
+  correctResponseExplanation: A burst of failures followed by a success, from a never-seen
+    device and location, is the signature of a successful brute-force or credential-stuffing
+    attack. Blocking the access ends the attacker's session.
+  expectedDecision: 1
+  partialDecision: 0
+  outcomes:
+  - decision: 1
+    outcomeText: The session was terminated, the source address blocked and j.alvarez's
+      credentials reset. No financial data was accessed, and the account owner was
+      contacted through a verified channel.
+    explanation: Correct. Repeated failures followed by a success from a never-seen
+      device and location indicate stolen or guessed credentials. Blocking ends the
+      attacker's access immediately.
+    resultingThreatLevel: 0
+    resultingSystemStatus: 0
+    resultingNetworkStatus: 0
+    resolvesAlert: 1
+  - decision: 2
+    outcomeText: The attacker kept privileged access to the finance systems. Forty
+      minutes later a payroll export left the network, and the intruder now holds
+      valid finance credentials.
+    explanation: Incorrect. Every indicator pointed to a compromised account. Allowing
+      the session gave the attacker exactly what the guessing attack was designed
+      to achieve.
+    resultingThreatLevel: 3
+    resultingSystemStatus: 2
+    resultingNetworkStatus: 3
+    resolvesAlert: 0
+  - decision: 3
+    outcomeText: You quarantined the legitimate user's office workstation, which
+      was not involved. The attacker's session stayed active while the Finance Director
+      lost access to their work.
+    explanation: Incorrect. The suspicious activity came from an external device,
+      not the user's workstation. Isolation targets a device you control; here the
+      right control was to deny the access itself.
+    resultingThreatLevel: 2
+    resultingSystemStatus: 1
+    resultingNetworkStatus: 2
+    resolvesAlert: 0
+  targetTimeSeconds: 240

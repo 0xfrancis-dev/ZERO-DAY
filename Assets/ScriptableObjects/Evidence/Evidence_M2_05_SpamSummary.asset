@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M2_05_SpamSummary
+  m_EditorClassIdentifier: 
+  evidenceId: M2-E5
+  displayName: Gateway Spam Scan Summary
+  category: 11
+  description: Daily summary of mail-gateway filtering.
+  riskSignificance: 0
+  isIndicator: 0
+  investigationRelevance: Routine statistics. A steady volume of blocked spam is
+    normal and does not point to this incident by itself.
+  rawData: 'MESSAGES PROCESSED: 18,402
+
+    BLOCKED AS SPAM: 3,117 (16.9%)
+
+    QUARANTINED:
+    41
+
+    THRESHOLD ALERTS: none'

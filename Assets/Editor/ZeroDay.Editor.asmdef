@@ -1,0 +1,14 @@
+{
+  "name": "ZeroDay.Editor",
+  "rootNamespace": "ZeroDay.EditorTools",
+  "references": ["ZeroDay.Runtime"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

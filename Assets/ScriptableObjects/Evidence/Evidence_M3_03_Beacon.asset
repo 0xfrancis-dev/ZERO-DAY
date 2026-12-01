@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M3_03_Beacon
+  m_EditorClassIdentifier: 
+  evidenceId: M3-E3
+  displayName: Suspicious Outbound Connection
+  category: 9
+  description: Network connections made by the executable.
+  riskSignificance: 2
+  isIndicator: 1
+  investigationRelevance: 'Regular small connections to an unknown external address
+    every sixty seconds are beaconing: the infected machine checking in with an attacker''s
+    command server.'
+  rawData: 'SOURCE: WS-HR-014 (10.20.6.14)
+
+    DESTINATION: 198.51.100.23:443 (no
+    reverse DNS, not a known business service)
+
+    PATTERN: 142 bytes out every
+    60 seconds since 11:01:50
+
+    PROCESS: svchost32.exe'

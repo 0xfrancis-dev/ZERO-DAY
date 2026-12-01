@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8210d119978ce30488281f5d265e80fb, type: 3}
+  m_Name: Mission_05_PrivilegeEscalation
+  m_EditorClassIdentifier: 
+  missionId: 5
+  title: Privilege Escalation
+  subtitle: Domain compromise
+  conceptsTaught: Privilege escalation, least privilege, change management, incident
+    response
+  briefing: A service account has just become a domain administrator in the middle
+    of the night. If this is the same intruder, this is the moment that decides whether
+    NEXUS is breached. Investigate, decide, and close out the incident.
+  briefingDialogue:
+  - speaker: SUPERVISOR ELENA VOSS
+    text: Everything so far leads here. Take your time, but not too much.
+  - speaker: SENIOR ANALYST MARCUS HALE
+    text: Ask who made the change, when, and whether any approved ticket covers it.
+  debriefDialogue:
+  - speaker: SUPERVISOR ELENA VOSS
+    text: You followed this intruder from a stolen login to domain admin. That is
+      what a full intrusion looks like, and why every earlier alert mattered.
+  - speaker: SENIOR ANALYST MARCUS HALE
+    text: Escalation is where an incident becomes a breach. Catch the pattern early
+      and you never get here.
+  alertTitle: Service account granted administrative privileges
+  alertDescription: The service account svc-reporting was added to the Domain Admins
+    group outside every approved maintenance window.
+  affectedTarget: svc-reporting (service account)
+  alertSeverity: 3
+  initialThreatLevel: 3
+  simulationStartTime: 02:50:00
+  detectionTime: 02:52:20
+  evidence:
+  - {fileID: 11400000, guid: 1bcf5cd741f29514c97fb433ce10e5b3, type: 2}
+  - {fileID: 11400000, guid: ca181379d5fb4ac41a4217d74097a181, type: 2}
+  - {fileID: 11400000, guid: 1da0bc06736ef724196f576dc34712b1, type: 2}
+  - {fileID: 11400000, guid: e286a59144760074984736312525e174, type: 2}
+  - {fileID: 11400000, guid: 9edb43023e6597f49a2ddada7afca30b, type: 2}
+  incidentSummary: A service account elevated itself to domain administrator outside
+    any approved window and accessed sensitive data, consistent with privilege escalation
+    by an intruder.
+  recommendedActionText: Revoke the privileges, block the account's access, rotate
+    its credentials and investigate what was accessed.
+  correctResponseExplanation: The attacker's power comes from the stolen privilege
+    on the account. Blocking and revoking the account's access ends it no matter
+    where the attacker connects from.
+  expectedDecision: 1
+  partialDecision: 3
+  outcomes:
+  - decision: 1
+    outcomeText: The administrator privileges were revoked, the session terminated
+      and the service account's credentials rotated. Access to the payroll and HR
+      archives ended before anything left the network, and the intrusion chain stopped
+      here.
+    explanation: Correct. The account itself holds the stolen privilege, so blocking
+      its access removes the attacker's power wherever they connect from.
+    resultingThreatLevel: 0
+    resultingSystemStatus: 0
+    resultingNetworkStatus: 0
+    resolvesAlert: 1
+  - decision: 3
+    outcomeText: You isolated SRV-APP-02, which cut off the session you could see,
+      but svc-reporting stayed in Domain Admins and the attacker used it from another
+      system to copy the HR archive.
+    explanation: Partly effective. Isolation removed one connection point, but the
+      stolen privilege remained valid and could be used from anywhere.
+    resultingThreatLevel: 1
+    resultingSystemStatus: 1
+    resultingNetworkStatus: 1
+    resolvesAlert: 1
+  - decision: 2
+    outcomeText: The attacker kept domain administrator rights. They created backdoor
+      accounts and exported the payroll and HR archives, and NEXUS must now assume
+      complete domain compromise.
+    explanation: Incorrect. An unauthorised, out-of-hours self-elevation with no
+      ticket is a critical privilege escalation. Allowing it hands over the whole
+      domain.
+    resultingThreatLevel: 3
+    resultingSystemStatus: 2
+    resultingNetworkStatus: 3
+    resolvesAlert: 0
+  targetTimeSeconds: 360

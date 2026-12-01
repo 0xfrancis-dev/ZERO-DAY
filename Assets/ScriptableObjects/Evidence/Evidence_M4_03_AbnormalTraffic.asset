@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M4_03_AbnormalTraffic
+  m_EditorClassIdentifier: 
+  evidenceId: M4-E3
+  displayName: Abnormal Internal Traffic
+  category: 9
+  description: Data volume between the server and internal file shares.
+  riskSignificance: 1
+  isIndicator: 1
+  investigationRelevance: 2.3 GB moved to an internal staging share in the early
+    hours is roughly forty times the normal volume. Attackers often stage data internally
+    before moving it out.
+  rawData: 'SOURCE: SRV-APP-02
+
+    DESTINATION: FS-STAGE-01 (internal file share)
+
+    WINDOW:
+    02:40-03:06
+
+    VOLUME: 2.3 GB (BASELINE: about 55 MB)
+
+    PROTOCOL: SMB'

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M4_01_PortScan
+  m_EditorClassIdentifier: 
+  evidenceId: M4-E1
+  displayName: Port Scanning Activity
+  category: 9
+  description: Connection attempts from the server across the database subnet.
+  riskSignificance: 2
+  isIndicator: 1
+  investigationRelevance: 'Thousands of connection attempts across many ports and
+    hosts within minutes is port scanning: an attacker mapping the network for services
+    to attack. An application server has no reason to do this.'
+  rawData: 'SOURCE: SRV-APP-02 (10.20.8.12)
+
+    TARGET RANGE: 10.20.9.0/24, ports
+    1-1024
+
+    SYN PACKETS: 4,102 IN 90 SECONDS
+
+    BASELINE: fewer than 20 connections
+    per hour to this subnet'

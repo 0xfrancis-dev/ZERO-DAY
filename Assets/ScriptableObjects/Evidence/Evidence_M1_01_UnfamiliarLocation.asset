@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M1_01_UnfamiliarLocation
+  m_EditorClassIdentifier: 
+  evidenceId: M1-E1
+  displayName: Unfamiliar Login Location
+  category: 1
+  description: Geo-IP and network ownership details for the successful privileged
+    login.
+  riskSignificance: 2
+  isIndicator: 1
+  investigationRelevance: j.alvarez has only ever signed in from the HQ office network.
+    A first-ever login from a hosting-provider address outside any NEXUS site is
+    a strong sign that someone else is using the account.
+  rawData: 'ACCOUNT: j.alvarez (Finance Director, privileged)
+
+    EVENT: LOGIN SUCCESS
+    14:31:47
+
+    SOURCE IP: 203.0.113.47 (commercial hosting provider)
+
+    NORMAL
+    SOURCE: 10.20.4.0/24 (HQ office network)
+
+    FIRST LOGIN FROM THIS LOCATION:
+    YES'

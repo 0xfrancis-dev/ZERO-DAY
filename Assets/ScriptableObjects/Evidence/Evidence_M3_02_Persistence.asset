@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M3_02_Persistence
+  m_EditorClassIdentifier: 
+  evidenceId: M3-E2
+  displayName: Persistence Attempt
+  category: 8
+  description: Changes made to start the program automatically.
+  riskSignificance: 2
+  isIndicator: 1
+  investigationRelevance: The program registered itself to run at every login through
+    a registry Run key and a scheduled task. Malware does this so it survives reboots;
+    legitimate temporary files never need to.
+  rawData: '11:01:40 REGISTRY WRITE HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SysHelper
+    = svchost32.exe
+
+    11:01:44 SCHEDULED TASK CREATED ''SysHelperUpdate'' (AT
+    LOGON)
+
+    PARENT PROCESS: invoice_Q3.pdf.exe'

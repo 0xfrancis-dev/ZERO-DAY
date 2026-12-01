@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d19d3e6a8fb5fc44abda25bb6ae2dd1, type: 3}
+  m_Name: Evidence_M3_05_PrinterDriver
+  m_EditorClassIdentifier: 
+  evidenceId: M3-E5
+  displayName: Printer Driver Installation
+  category: 7
+  description: A driver package installed on the workstation this morning.
+  riskSignificance: 0
+  isIndicator: 0
+  investigationRelevance: The driver is digitally signed, was deployed through the
+    IT software catalogue and matches an approved change. A file that looks unusual
+    is not automatically malicious.
+  rawData: 'PACKAGE: office-printer-driver-3.2.msi
+
+    SIGNATURE: VALID (printer
+    manufacturer)
+
+    DEPLOYED BY: IT software catalogue
+
+    CHANGE TICKET: CHG-2210
+    (approved)'
