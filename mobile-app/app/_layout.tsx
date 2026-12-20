@@ -3,9 +3,20 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/auth/AuthContext';
-import { LoadingView, Notice, Screen } from '../src/components/ui';
+import { Body, Button, H1, LoadingView, Notice, Screen } from '../src/components/ui';
 import { isApiConfigured } from '../src/config/env';
 import { colors } from '../src/theme';
+
+/** Shown instead of a white crash screen if any screen throws while rendering. */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  return (
+    <Screen>
+      <H1>Something went wrong</H1>
+      <Body muted>{error.message}</Body>
+      <Button title="Try again" onPress={() => void retry()} />
+    </Screen>
+  );
+}
 
 /** Routes a signed-out user may open. Everything else needs a session. */
 const PUBLIC_ROUTES = new Set(['(auth)', 'verify']);

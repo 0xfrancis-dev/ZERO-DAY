@@ -7,10 +7,16 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0A0F1C",
+    "icon": "./assets/icon.png",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "cover", "backgroundColor": "#0A0F1C" },
     "plugins": ["expo-router", "expo-secure-store"],
     "experiments": { "typedRoutes": false },
     "ios": { "supportsTablet": false, "bundleIdentifier": "dev.zeroday.mobile" },
-    "android": { "package": "dev.zeroday.mobile" },
+    "android": {
+      "package": "dev.zeroday.mobile",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0A0F1C" }
+    },
+    "web": { "favicon": "./assets/favicon.png" },
     "extra": {}
   }
 }

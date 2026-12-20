@@ -3,7 +3,7 @@
 React Native + Expo (Expo Router) + TypeScript client for Android and iOS. It is a client of the shared Laravel API: it keeps no
 competing user database and never awards certificates, ranks, scores or salary on the device.
 
-**Status: first milestone written, NOT yet run on a device.** Read `STATUS.md` for exactly what was and was not verified.
+**Status: first milestone; owner reports it compiles and runs in Expo.** Read `STATUS.md` for exactly what was and was not verified.
 
 ## What is in the app
 
@@ -81,4 +81,4 @@ Lessons, per-lesson progress, portfolio and notifications have no endpoints in t
 
 ## Building installable apps (later)
 
-Expo Go is the supported test path. A standalone Android/iOS build needs EAS Build (cloud) and an Expo account; EAS is not configured yet and nothing here requires it.
+Expo Go is the supported test path. A standalone build uses EAS Build (cloud, Expo account required). `eas.json` is provided: set `EXPO_PUBLIC_API_BASE_URL` in it to your real HTTPS API, then `npx eas build -p android --profile preview` produces an installable APK. This has not been run yet.

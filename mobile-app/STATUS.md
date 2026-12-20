@@ -9,6 +9,10 @@ Date: 20 December 2026. Branch `mobile-app`.
 | Unit tests | `tsx --test tests/*.test.ts` (tsx 4.23.12, Node v22.23.5) | 20 passed, 0 failed |
 | Type check of logic layer | `tsc` 6.0.3 over `src/api/services.ts`, `src/logic/*`, `src/storage/cache.ts` (strict, noUncheckedIndexedAccess) | no errors |
 
+## Reported by owner
+
+- After the first milestone the owner reported the app compiled and ran (Expo). Not independently reproduced here; no device-test notes were supplied.
+
 ## NOT verified
 
 - `npm install`, `expo start`, the full-project `tsc --noEmit`, and any run in Expo Go or on a device. The build sandbox has package installs disabled, so React Native / Expo dependencies were never installed. All `.tsx` screens and `src/auth`, `src/hooks`, `src/storage/native.ts` are therefore **unchecked by a compiler and untested on a device**.
@@ -45,5 +49,8 @@ Date: 20 December 2026. Branch `mobile-app`.
 
 ## Other gaps
 
-- No app icon or splash assets (Expo defaults are used).
-- No EAS build config; no accessibility audit with a screen reader; no tests for screens.
+- App icon, adaptive icon and splash are simple generated placeholders (`assets/`), not final brand art.
+- `eas.json` has `preview` (APK) and `production` profiles with a placeholder API URL; no EAS build has been run.
+- Tab icons use Ionicons; error boundary added.
+- No accessibility audit with a screen reader; no tests for screens.
+- Contract proposals for the blocked features are in `PROPOSED-CONTRACT-ADDITIONS.md`.
