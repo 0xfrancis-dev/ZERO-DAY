@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Alert } from 'react-native';
 import Constants from 'expo-constants';
 import { useAuth } from '../../src/auth/AuthContext';
+import { ConnectionCheck } from '../../src/components/ConnectionCheck';
 import { Body, Button, Card, H1, H2, Notice, Row, Screen } from '../../src/components/ui';
-import { API_BASE_URL } from '../../src/config/env';
 
 export default function Profile() {
   const { user, signOut, offlineSession, certificateKeys } = useAuth();
@@ -35,7 +35,7 @@ export default function Profile() {
       <Card>
         <H2>About this app</H2>
         <Row label="Version" value={Constants.expoConfig?.version ?? '—'} />
-        <Row label="Server" value={API_BASE_URL} />
+        <ConnectionCheck />
         <Body muted>
           Your account, progress, certificates and career are stored by ZERO//DAY and shared with the website and game. ZERO//DAY certificates are
           platform-issued learning credentials, not government-recognised or externally accredited qualifications.

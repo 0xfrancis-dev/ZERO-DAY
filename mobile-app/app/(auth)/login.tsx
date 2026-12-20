@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthContext';
+import { ConnectionCheck } from '../../src/components/ConnectionCheck';
 import { Body, Button, Field, H1, Notice, Screen } from '../../src/components/ui';
 import { fieldError, friendlyMessage, ApiError } from '../../src/api/errors';
 import { validateLogin } from '../../src/logic/validation';
@@ -68,6 +69,9 @@ export default function Login() {
         <Link href="/verify" style={{ color: colors.cyan, fontSize: 16, paddingVertical: space.sm }}>
           Verify a certificate
         </Link>
+      </View>
+      <View style={{ marginTop: space.xl }}>
+        <ConnectionCheck />
       </View>
     </Screen>
   );

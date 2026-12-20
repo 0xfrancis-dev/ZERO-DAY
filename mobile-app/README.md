@@ -48,7 +48,7 @@ Notes:
 
 ```powershell
 npm run typecheck   # tsc --noEmit over the whole app (needs npm install first)
-npm test            # 20 unit tests: API client, validation, assessment logic, cache
+npm test            # unit tests: API client, validation, assessment logic, cache
 ```
 
 `npm test` only needs `tsx` (a dev dependency); the tests import no React Native code.
@@ -74,6 +74,10 @@ Behaviours that matter:
 - **Retries:** GET requests retry twice on network/timeout/5xx. POST is never retried automatically, because the server counts assessment attempts.
 - **Assessment papers are not cached**, so attempts stay server-controlled.
 - **Sign out** removes the token and all cached data.
+
+## Testing on a phone
+
+See `TEST-CHECKLIST.md` (dev server and throwaway account only). The sign-in and Profile screens have a **Test server connection** button.
 
 ## Not available yet
 

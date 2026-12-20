@@ -1,6 +1,11 @@
 {
   "cli": { "version": ">= 5.0.0" },
   "build": {
+    "test": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": { "EXPO_PUBLIC_API_BASE_URL": "http://REPLACE-WITH-DEV-SERVER-LAN-IP:8000", "ZD_ALLOW_CLEARTEXT": "1" }
+    },
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },

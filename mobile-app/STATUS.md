@@ -6,8 +6,12 @@ Date: 20 December 2026. Branch `mobile-app`.
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `tsx --test tests/*.test.ts` (tsx 4.23.12, Node v22.23.5) | 20 passed, 0 failed |
+| Unit tests | `tsx --test tests/*.test.ts` (tsx 4.23.12, Node v22.23.5) | see latest result below |
 | Type check of logic layer | `tsc` 6.0.3 over `src/api/services.ts`, `src/logic/*`, `src/storage/cache.ts` (strict, noUncheckedIndexedAccess) | no errors |
+
+## Latest result
+
+See the bottom line of this section after each run: `tsx --test tests/*.test.ts` = 25 tests, 25 pass, 0 fail; `tsc` strict over logic layer (incl. connection.ts) = no errors. UI (.tsx) still compiled only by the owner in Expo, not by Agent 2.
 
 ## Reported by owner
 
@@ -20,6 +24,9 @@ Date: 20 December 2026. Branch `mobile-app`.
 - No live call was made to a Laravel server. Request/response shapes come from the archive's `API.md`, routes and controllers.
 
 ## Complete (code written)
+
+- Connection diagnostic (sign-in and Profile screens) for device testing; unit-tested.
+- `TEST-CHECKLIST.md` (27 cases), `app.config.js` + `eas.json` `test` profile (cleartext HTTP allowed only there). The EAS test APK has NOT been built by Agent 2 (no Expo account/network here).
 
 - Typed API client with timeout, GET retry, 401 handling; typed endpoint services and models.
 - Sign in, account creation with server-matching password rules, SecureStore session, session restore, sign out.
@@ -53,4 +60,4 @@ Date: 20 December 2026. Branch `mobile-app`.
 - `eas.json` has `preview` (APK) and `production` profiles with a placeholder API URL; no EAS build has been run.
 - Tab icons use Ionicons; error boundary added.
 - No accessibility audit with a screen reader; no tests for screens.
-- Contract proposals for the blocked features are in `PROPOSED-CONTRACT-ADDITIONS.md`.
+- Contract proposals for the blocked features are in `PROPOSED-CONTRACT-ADDITIONS.md` (full review against both shared contracts; awaiting owner approval; nothing published or implemented).
