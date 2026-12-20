@@ -1,7 +1,7 @@
 # Route mapping: archive → `shared/SHARED-CONTRACT.md` route groups
 
 Owner-approved on 2026-12-20: map the archive's routes onto the contract's route groups. **The shared contract has not been modified.**
-All paths below are under `/api/v1`. Exact request/response schemas stay as in `docs/ARCHIVE-API-ORIGINAL.md` until Stage 2 publishes the full API reference.
+All paths below are under `/api/v1`. Schemas, errors, rate limits and examples: `docs/API.md`.
 
 | Archive path | New path | Contract group | Notes |
 |---|---|---|---|
@@ -9,6 +9,7 @@ All paths below are under `/api/v1`. Exact request/response schemas stay as in `
 | `POST /auth/login` | `POST /auth/login` | `/auth` | unchanged |
 | `POST /auth/logout` | `POST /auth/logout` | `/auth` | unchanged |
 | `GET /me` | `GET /profile` (and `GET /auth/me`) | `/profile`, `/auth` | `/me` removed; same response |
+| (new) | `PATCH /profile` | `/profile` | display name only; added in Stage 2 |
 | `GET /academy/courses` | `GET /courses` | `/courses` | `/academy` group reserved for lessons/progress (Stage 3) |
 | `GET /academy/assessments/{key}` | `GET /assessments/{key}` | `/assessments` | |
 | `POST /academy/assessments/{key}/submit` | `POST /assessments/{key}/submit` | `/assessments` | |
@@ -31,4 +32,5 @@ With the flag off these endpoints return 404, and nothing else in the applicatio
 5. **Error shape:** the contract proposes `{message, errors}`. Laravel validation errors already match; rule violations return `{message}`. Full conformance will be checked in Stage 2.
 6. **Pagination and rate-limit documentation** are required by the contract and are not yet written.
 7. **Mission IDs** in the engine are `M01`..`M06`; the contract says "stable opaque IDs". Needs a decision when game integration starts.
-8. **Auth for browsers:** the contract specifies session + CSRF for the website; only Sanctum bearer tokens exist so far (Stage 2).
+8. **Auth for browsers:** now implemented with session + CSRF (`/login`, `/register`, `/logout`, `/dashboard`). These web routes are not in the contract's API route groups (they are website pages).
+9. **`user_profiles`:** see `PROPOSAL-user-profiles.md`.

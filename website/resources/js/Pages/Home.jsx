@@ -1,4 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
+import SiteLayout from '../Layouts/SiteLayout';
 import VerifyBox from '../Components/VerifyBox';
 
 const products = [
@@ -18,20 +19,7 @@ export default function Home() {
     return (
         <>
             <Head title="Learn cybersecurity by doing" />
-            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:rounded focus:bg-cyan focus:px-3 focus:py-2 focus:text-ink">Skip to content</a>
-
-            <header className="border-b border-line">
-                <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-                    <span className="font-mono text-lg font-bold tracking-wider">ZERO<span className="text-cyan">//</span>DAY</span>
-                    <nav aria-label="Primary" className="flex gap-5 text-sm text-muted">
-                        <a className="hover:text-cyan" href="#ecosystem">Ecosystem</a>
-                        <a className="hover:text-cyan" href="#credentials">Credentials</a>
-                        <a className="hover:text-cyan" href="#verify">Verify</a>
-                    </nav>
-                </div>
-            </header>
-
-            <main id="main">
+            <SiteLayout>
                 <section className="mx-auto max-w-5xl px-4 pb-16 pt-16 sm:pt-24">
                     <p className="font-mono text-xs uppercase tracking-[0.3em] text-cyan">NEXUS Security · Academy</p>
                     <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">Learn. Investigate. Defend. <span className="text-cyan">Advance.</span></h1>
@@ -40,7 +28,7 @@ export default function Home() {
                         and build a record of what you can demonstrate.
                     </p>
                     <p className="mt-6 inline-block rounded-md border border-warn/40 px-3 py-2 text-sm text-warn" role="status">
-                        Foundation build: course content and sign-in on the website are not open yet. Certificate checking below is live.
+                        Foundation build: accounts and certificate checking are live; Academy lessons and assessments open in a later stage.
                     </p>
                 </section>
 
@@ -76,13 +64,7 @@ export default function Home() {
                         <div className="mt-6 rounded-lg border border-line bg-panel p-5"><VerifyBox /></div>
                     </div>
                 </section>
-            </main>
-
-            <footer className="border-t border-line">
-                <p className="mx-auto max-w-5xl px-4 py-6 text-xs text-muted">
-                    ZERO//DAY is a fictional-simulation learning platform. All game characters, organisations and incidents are fictional.
-                </p>
-            </footer>
+            </SiteLayout>
         </>
     );
 }

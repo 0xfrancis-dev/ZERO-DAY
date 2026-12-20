@@ -3,12 +3,12 @@
 
 ## What you can rely on
 - Base path `/api/v1`, JSON, Sanctum bearer tokens for native clients (`Authorization: Bearer <token>`), UTC ISO-8601 timestamps.
-- Paths follow `shared/SHARED-CONTRACT.md` groups; see `website/docs/ROUTE-MAPPING.md` for the exact current routes. Exact request/response schemas for existing endpoints are in `website/docs/ARCHIVE-API-ORIGINAL.md` (paths there are the OLD ones; use the mapping table).
+- Paths follow `shared/SHARED-CONTRACT.md` groups; see `website/docs/ROUTE-MAPPING.md` for the exact current routes. Full request/response schemas, errors, rate limits and idempotency: `website/docs/API.md`.
 - Errors: validation `422 {message, errors}`, rule violations `422 {message}`, `401`, `403`, `404`, `429`.
 - Clients never send scores, ranks or certificates. Laravel computes them.
 
 ## Agent 2 (mobile)
-Available once Stage 1 is installed: `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /profile`, `GET /courses`, `GET /assessments/{key}`, `POST /assessments/{key}/submit`, `GET /certificates`, public `GET /certificates/verify/{publicId}`.
+Available once Stage 1 is installed: `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /profile`, `PATCH /profile` (name only), `GET /courses`, `GET /assessments/{key}`, `POST /assessments/{key}/submit`, `GET /certificates`, public `GET /certificates/verify/{publicId}`.
 Not available yet: lessons/progress, portfolio, notifications, offline sync endpoints, token expiry settings (set `SANCTUM_EXPIRATION`).
 Use your development PC's LAN address as the API base URL, not `localhost`.
 

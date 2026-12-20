@@ -61,6 +61,15 @@ class AuthController extends Controller
         return response()->json(['user' => $this->publicUser($user), 'certificates' => $certificates->activeProgrammeKeys($user)]);
     }
 
+    /** Update the signed-in user's own display name. Email, password and admin status are never changed here. */
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'min:2', 'max:80']]);
+        $request->user()->update(['name' => $data['name']]);
+        AuditLog::record($request->user()->id, 'profile.update', 'user', (string) $request->user()->id);
+        return response()->json(['user' => $this->publicUser($request->user())]);
+    }
+
     /** @return array<string,mixed> */
     private function publicUser(User $user): array
     {

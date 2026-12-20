@@ -25,6 +25,7 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::get('profile', [AuthController::class, 'me']);
+        Route::patch('profile', [AuthController::class, 'updateProfile'])->middleware('throttle:20,1');
 
         Route::get('courses', [AcademyController::class, 'courses']);
 

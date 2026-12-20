@@ -12,6 +12,12 @@ Branch `website`. Updated 2026-12-20. Legend: DONE = implemented and verified he
 `composer install`, `php artisan migrate`, `php artisan test` (all Laravel feature tests), the C# engine tests, any browser/visual check, any end-to-end test.
 Reason: Packagist was blocked in the authoring environment and Bash package installs were restricted.
 
+## Stage 2 (identity and API conventions)
+- WRITTEN, not executed: browser session + CSRF auth (`/login`, `/register`, `/logout`), dashboard page, `PATCH /profile` (name only), JSON-always error rendering for `/api/*`, feature tests `WebAuthTest` and `ProfileApiTest`.
+- DONE (built): React pages Login, Register, Dashboard, shared layout; `npm run build` passes.
+- DONE: full API reference `docs/API.md`; `docs/PROPOSAL-user-profiles.md` awaiting approval.
+- Owner reported the local build green on 2026-12-20; the author has not seen the output, so the Laravel checks above remain unverified by the author.
+
 ## Stage 1 (foundation)
 - WRITTEN: hand-built Laravel skeleton (`composer.json`, `artisan`, `bootstrap`, routes, `User` model/factory, base + Sanctum migrations, `.env.example`, `phpunit.xml`). Dependency constraints are **unresolved guesses** until `composer install` succeeds.
 - WRITTEN (adapted from archive): auth (Sanctum tokens), courses, assessments, certificates (Ed25519, revoke/reissue, public verify), audit log, admin actions, migrations (dates renamed from 2031 to 2026-12-20), sample seeder, feature tests (paths updated).
@@ -22,7 +28,7 @@ Reason: Packagist was blocked in the authoring environment and Bash package inst
 Sample assessment content is placeholder. `admin` is a boolean flag, not roles/permissions.
 
 ## Missing
-Browser session/CSRF auth, email verification, password recovery, social login; profile storage; Academy lessons/progress; certificate PDF/QR; dashboard, profile and admin UI; achievements; career/promotion tables; portfolio; notifications; community; cloud saves; full endpoint documentation; pagination; security review.
+Email verification, password recovery, social login; `user_profiles` storage (proposal pending); Academy lessons/progress; certificate PDF/QR; dashboard, profile and admin UI; achievements; career/promotion tables; portfolio; notifications; community; cloud saves; full endpoint documentation; pagination; security review.
 
 ## Blocked / awaiting owner
 Packagist access in the authoring environment (owner will run `composer install` locally). Contract changes listed in `docs/ROUTE-MAPPING.md`. .NET verifier integration (deferred by owner).
