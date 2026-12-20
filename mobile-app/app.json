@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "ZERO//DAY",
+    "slug": "zeroday-mobile",
+    "scheme": "zeroday",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0A0F1C",
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": { "typedRoutes": false },
+    "ios": { "supportsTablet": false, "bundleIdentifier": "dev.zeroday.mobile" },
+    "android": { "package": "dev.zeroday.mobile" },
+    "extra": {}
+  }
+}

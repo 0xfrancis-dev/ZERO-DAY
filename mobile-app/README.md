@@ -1,7 +1,84 @@
-`# Mobile App — Agent 2
+# ZERO//DAY Mobile (Agent 2)
 
-React Native + Expo + TypeScript for Android and iOS.
+React Native + Expo (Expo Router) + TypeScript client for Android and iOS. It is a client of the shared Laravel API: it keeps no
+competing user database and never awards certificates, ranks, scores or salary on the device.
 
-Read `../docs/ARCHITECTURE.md`, `../shared/API_CONTRACT.md`, and `../docs/agents/AGENT_2_MOBILE.md` before implementation.
+**Status: first milestone written, NOT yet run on a device.** Read `STATUS.md` for exactly what was and was not verified.
 
-This folder is reserved for the mobile application. Consume the Laravel API; do not create a second source of truth.
+## What is in the app
+
+| Screen | Route | Endpoints used |
+|---|---|---|
+| Sign in / Create account | `app/(auth)/login`, `register` | `POST /auth/login`, `POST /auth/register` |
+| Home dashboard | `app/(tabs)/index` | `GET /me`, `GET /game/career` |
+| Academy catalogue | `app/(tabs)/academy` | `GET /academy/courses` |
+| Course detail | `app/course/[key]` | `GET /academy/courses` |
+| Assessment (take and submit) | `app/assessment/[key]` | `GET /academy/assessments/{key}`, `POST .../submit` |
+| Certificates | `app/(tabs)/certificates` | `GET /certificates` |
+| Public verification | `app/verify` | `GET /verify/{publicId}` (no auth) |
+| Career + promotion review | `app/(tabs)/career` | `GET /game/career`, `POST /game/promote` |
+| Profile / sign out | `app/(tabs)/profile` | `POST /auth/logout`, `GET /me` |
+
+All paths are under `/api/v1` and are defined once in `src/api/services.ts`. Models are in `src/api/types.ts`.
+
+## Setup (Windows, physical Android phone, no emulator)
+
+Prerequisites: Git, Node.js LTS + npm, the **Expo Go** app on your phone, and the Laravel backend running and reachable from your phone.
+
+```powershell
+cd mobile-app
+npm install
+npx expo install --fix      # aligns react-native and Expo packages to the exact SDK versions
+Copy-Item .env.example .env
+# edit .env: set EXPO_PUBLIC_API_BASE_URL to your PC's LAN address, e.g. http://192.168.1.20:8000
+npx expo start
+```
+
+Scan the QR code with Expo Go. Phone and PC must be on the same Wi-Fi.
+
+Notes:
+- `localhost` on the phone is the phone itself. Use your PC's LAN IP (`ipconfig`).
+- Start Laravel so the phone can reach it: `php artisan serve --host=0.0.0.0 --port=8000`. Allow it through Windows Firewall on private networks.
+- Plain `http://` works for local development. Use `https://` for anything beyond that.
+- Run one heavy process at a time on a 4 GB machine (Expo, Laravel and Unity together will struggle).
+- `npm install` is needed once; `package.json` has not been installed or locked in this repository yet. Commit `package-lock.json` after your first successful install.
+- No native module beyond Expo SDK packages is used, so Expo Go is enough. No Android Studio is required.
+
+## Checks
+
+```powershell
+npm run typecheck   # tsc --noEmit over the whole app (needs npm install first)
+npm test            # 20 unit tests: API client, validation, assessment logic, cache
+```
+
+`npm test` only needs `tsx` (a dev dependency); the tests import no React Native code.
+
+## Architecture
+
+```
+app/                 Expo Router screens (file-based routes)
+src/api/             typed models, ApiClient (timeouts, GET-only retry, 401 handling), endpoint services
+src/auth/            AuthContext: token in SecureStore, session restore, sign out
+src/storage/         SecureStore token + offline read cache (replaced on every successful fetch)
+src/hooks/           useResource: fetch -> cache; on network failure show cache flagged "stale"
+src/logic/           pure, tested logic (validation, answer payloads, display formatting)
+src/components/ui.tsx   shared UI (Screen, Card, Button, Field, state views)
+tests/               node:test suites run through tsx
+```
+
+Behaviours that matter:
+- **Authority:** scores, pass/fail, certificates, ranks and promotions come only from server responses. The app never sends a score, rank or certificate.
+- **Token:** Sanctum bearer token stored with `expo-secure-store`. Never in source or `.env`.
+- **Expired session:** any authenticated `401` clears the token and cache and returns to sign-in.
+- **Offline:** reads fall back to the last cached server copy with a visible "Offline: showing saved data from …" banner. Writes (assessment submit, promotion request, sign-in) are never queued or faked; they show an error and the user presses again.
+- **Retries:** GET requests retry twice on network/timeout/5xx. POST is never retried automatically, because the server counts assessment attempts.
+- **Assessment papers are not cached**, so attempts stay server-controlled.
+- **Sign out** removes the token and all cached data.
+
+## Not available yet
+
+Lessons, per-lesson progress, portfolio and notifications have no endpoints in the audited API, so the app does not show them. See `STATUS.md` and `INTEGRATION-HANDOVER.md`.
+
+## Building installable apps (later)
+
+Expo Go is the supported test path. A standalone Android/iOS build needs EAS Build (cloud) and an Expo account; EAS is not configured yet and nothing here requires it.
