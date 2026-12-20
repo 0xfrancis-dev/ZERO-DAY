@@ -1,0 +1,41 @@
+using UnityEngine;
+
+namespace ZeroDay.Game
+{
+    /// <summary>Player preferences (PlayerPrefs). Accessibility defaults: head bob OFF, no camera shake anywhere.</summary>
+    public static class SettingsStore
+    {
+        public static float MouseSensitivity
+        {
+            get { return PlayerPrefs.GetFloat("zd.sensitivity", 1f); }
+            set { PlayerPrefs.SetFloat("zd.sensitivity", Mathf.Clamp(value, 0.1f, 4f)); }
+        }
+
+        public static bool InvertY
+        {
+            get { return PlayerPrefs.GetInt("zd.invertY", 0) == 1; }
+            set { PlayerPrefs.SetInt("zd.invertY", value ? 1 : 0); }
+        }
+
+        public static bool HeadBob
+        {
+            get { return PlayerPrefs.GetInt("zd.headBob", 0) == 1; }
+            set { PlayerPrefs.SetInt("zd.headBob", value ? 1 : 0); }
+        }
+
+        public static int TerminalFontSize
+        {
+            get { return PlayerPrefs.GetInt("zd.termFont", 18); }
+            set { PlayerPrefs.SetInt("zd.termFont", Mathf.Clamp(value, 12, 32)); }
+        }
+
+        /// <summary>DEVELOPMENT ONLY: pretend every Academy certificate is held (the backend that verifies them does not exist yet).</summary>
+        public static bool DevCertificates
+        {
+            get { return PlayerPrefs.GetInt("zd.devCerts", 0) == 1; }
+            set { PlayerPrefs.SetInt("zd.devCerts", value ? 1 : 0); }
+        }
+
+        public static void Save() { PlayerPrefs.Save(); }
+    }
+}

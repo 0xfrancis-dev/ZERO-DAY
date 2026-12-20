@@ -1,0 +1,9 @@
+{
+  "name": "ZeroDay.Engine",
+  "rootNamespace": "ZeroDay.Engine",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "noEngineReferences": true
+}

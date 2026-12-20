@@ -1,0 +1,9 @@
+{
+  "name": "ZeroDay.Game",
+  "rootNamespace": "ZeroDay.Game",
+  "references": [ "ZeroDay.Engine", "Unity.InputSystem", "UnityEngine.UI" ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}
