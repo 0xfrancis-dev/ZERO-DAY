@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* ZERO//DAY design tokens: dark navy/black foundation, cyan accent, restrained status colours (see PROJECT-VISION.md). */
+@theme {
+    --color-ink: #050b16;
+    --color-panel: #0a1424;
+    --color-panel-2: #0e1b30;
+    --color-line: #17283f;
+    --color-text: #d6e2f2;
+    --color-muted: #8499b3;
+    --color-cyan: #22d3ee;
+    --color-cyan-dim: #0e7490;
+    --color-ok: #34d399;
+    --color-warn: #fbbf24;
+    --color-bad: #f87171;
+    --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html { color-scheme: dark; }
+body { background: var(--color-ink); color: var(--color-text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }

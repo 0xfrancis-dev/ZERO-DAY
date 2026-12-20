@@ -1,7 +1,49 @@
-`# Website — Agent 1
+# ZERO//DAY website and Laravel backend (Agent 1)
 
-Laravel + React + Inertia + Tailwind CSS + Vite + SQLite.
+Laravel + Inertia + React + Tailwind CSS + Vite + SQLite. Laravel is the authoritative backend for the website, mobile app and game.
 
-Read `../docs/ARCHITECTURE.md`, `../shared/API_CONTRACT.md`, and `../docs/agents/AGENT_1_WEBSITE.md` before implementation.
+> **Status: Stage 1 foundation. The Laravel side has NOT been installed or executed yet.** It was written without Composer access
+> (Packagist was blocked in the authoring environment). Dependency versions in `composer.json` and every PHP feature test are therefore
+> **unverified** until you run the steps below. See `STATUS.md` for exactly what has and has not been checked.
 
-This folder is reserved for the website and Laravel backend. Keep secrets out of Git.
+## Requirements
+PHP 8.3+ with `sodium`, `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`; Composer; Node.js LTS + npm. No Docker, WSL or database server.
+On Windows keep the project in a short plain path such as `C:\dev\zeroday` (not Downloads/OneDrive, no spaces or brackets), and enable the extensions above in `php.ini` (`php -m` to check).
+
+## Setup (PowerShell, from this `website` folder)
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+New-Item -ItemType File -Force database/database.sqlite
+php artisan zeroday:keys          # prints two lines: paste them into .env (never commit them)
+php artisan migrate --seed
+npm ci
+```
+If `composer install` reports that a constraint cannot be resolved (for example `inertiajs/inertia-laravel` for your Laravel version), tell the owner/agent the exact message; do not force-ignore advisories.
+
+## Run
+```powershell
+php artisan serve        # terminal 1: http://localhost:8000
+npm run dev              # terminal 2: Vite dev server
+```
+One major process at a time is fine on 4 GB RAM; `npm run build` replaces `npm run dev` for a production asset build.
+
+## Test
+```powershell
+php tests/Domain/run.php   # dependency-free domain tests (no Composer needed)
+php artisan test           # Laravel feature tests (need composer install)
+npm run build              # production frontend build
+```
+The .NET verifier round-trip test is skipped unless `ZERODAY_VERIFIER_DLL` points to a built verifier (game integration is deferred).
+
+## Layout
+- `app/Domain` framework-free code (certificate signing, public IDs, assessment scoring, verifier client).
+- `app/Services`, `app/Http/Controllers/Api/V1`, `app/Models`, `database/`, `routes/api.php` the API.
+- `routes/game.php` isolated game/career routes, off unless `ZERODAY_GAME_API_ENABLED=true`.
+- `resources/js` React + Inertia pages (`Pages/Home.jsx`), `resources/css/app.css` design tokens.
+- `docs/ROUTE-MAPPING.md` archive-to-contract route map, gaps and proposals. `docs/ARCHIVE-API-ORIGINAL.md` the original archive API notes.
+
+## Security notes
+Secrets live only in `.env` (git-ignored). `ZERODAY_CERT_SECRET_KEY` stays on the issuing server. Certificates are platform-issued learning credentials,
+not government-recognised or externally accredited. Sample assessment questions are placeholders and must be replaced with reviewed content.
