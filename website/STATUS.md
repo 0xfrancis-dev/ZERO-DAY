@@ -12,6 +12,11 @@ Branch `website`. Updated 2026-12-20. Legend: DONE = implemented and verified he
 `composer install`, `php artisan migrate`, `php artisan test` (all Laravel feature tests), the C# engine tests, any browser/visual check, any end-to-end test.
 Reason: Packagist was blocked in the authoring environment and Bash package installs were restricted.
 
+## Stage 3 preparation (2026-12-20)
+- WRITTEN, not executed: approved `user_profiles` (migration, `UserProfile`, `ProfileService`, shared `UpdateProfileRequest`, `PATCH /api/v1/profile` fields, website `/profile` page, tests). `npm run build` and `php -l` pass.
+- PROPOSED, awaiting approval, **not implemented**: `docs/PROPOSAL-academy-schema.md` (`course_modules`, `lessons`, `enrollments`, `lesson_progress`).
+- DRAFT: `docs/CONTENT-OUTLINES-intro-programmes.md` (outlines only; no lesson text or questions).
+
 ## Stage 2 (identity and API conventions)
 - WRITTEN, not executed: browser session + CSRF auth (`/login`, `/register`, `/logout`), dashboard page, `PATCH /profile` (name only), JSON-always error rendering for `/api/*`, feature tests `WebAuthTest` and `ProfileApiTest`.
 - DONE (built): React pages Login, Register, Dashboard, shared layout; `npm run build` passes.

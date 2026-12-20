@@ -39,10 +39,11 @@ Body: `name` (2-80), `email` (rfc, unique), `password` (10+ chars, letters and n
 Body: `email`, `password`, `device_name?`. `200` same shape as register. Wrong password and unknown email give the same `422` message.
 
 ### GET /profile (alias GET /auth/me)
-`200 {"user": {"name": "Ada Obi", "email": "ada@example.com", "is_admin": false}, "certificates": ["cybersecurity-foundations"]}`; `certificates` lists programme keys currently held (valid only).
+`200 {"user": {"name": "Ada Obi", "email": "ada@example.com", "is_admin": false, "profile": {"bio": null, "country_code": null, "portfolio_visibility": "private"}}, "certificates": ["cybersecurity-foundations"]}`; `certificates` lists programme keys currently held (valid only). A user who never edited the profile gets the private defaults.
 
 ### PATCH /profile
-Body: `name` (2-80). Only the display name can change here. `200 {"user": {...}}`.
+All fields optional; absent fields are unchanged. Body: `name` (2-80, cannot be empty), `bio` (null or up to 500 chars; HTML tags are stripped), `country_code` (null or two letters, stored upper-case), `portfolio_visibility` (`private` default | `public`). `null` clears `bio` and `country_code`. Email, password, admin status and the target user cannot be changed here. `200 {"user": {...same shape as GET...}}`; `422` with the standard error shape. Idempotent. Example: `{"bio": "Aspiring SOC analyst.", "country_code": "ng", "portfolio_visibility": "private"}`.
+`portfolio_visibility` is a stored preference only: there is no public portfolio page or endpoint yet, so `public` currently exposes nothing.
 
 ### GET /courses
 `200 {"courses": [{"key": "cybersecurity-foundations", "title": "Cybersecurity Foundations", "description": "...", "difficulty": "beginner", "skills": ["..."], "assessments": [{"key": "cybersecurity-foundations-final", "title": "...", "pass_percent": 70, "max_attempts": 3}]}]}`

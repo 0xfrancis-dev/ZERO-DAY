@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Http\Requests\UpdateProfileRequest;
 use App\Services\CertificateService;
+use App\Services\ProfileService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -55,19 +57,20 @@ class AuthController extends Controller
         return response()->json(['message' => 'Signed out.']);
     }
 
-    public function me(Request $request, CertificateService $certificates): JsonResponse
+    public function me(Request $request, CertificateService $certificates, ProfileService $profiles): JsonResponse
     {
         $user = $request->user();
-        return response()->json(['user' => $this->publicUser($user), 'certificates' => $certificates->activeProgrammeKeys($user)]);
+        return response()->json([
+            'user' => $this->publicUser($user) + ['profile' => $profiles->present($user)],
+            'certificates' => $certificates->activeProgrammeKeys($user),
+        ]);
     }
 
-    /** Update the signed-in user's own display name. Email, password and admin status are never changed here. */
-    public function updateProfile(Request $request): JsonResponse
+    /** Update the signed-in user's own display name and optional profile fields. Email, password and admin status never change here. */
+    public function updateProfile(UpdateProfileRequest $request, ProfileService $profiles): JsonResponse
     {
-        $data = $request->validate(['name' => ['required', 'string', 'min:2', 'max:80']]);
-        $request->user()->update(['name' => $data['name']]);
-        AuditLog::record($request->user()->id, 'profile.update', 'user', (string) $request->user()->id);
-        return response()->json(['user' => $this->publicUser($request->user())]);
+        $user = $profiles->update($request->user(), $request->validated());
+        return response()->json(['user' => $this->publicUser($user) + ['profile' => $profiles->present($user)]]);
     }
 
     /** @return array<string,mixed> */

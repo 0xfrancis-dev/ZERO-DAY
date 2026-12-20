@@ -39,4 +39,53 @@ class ProfileApiTest extends TestCase
         $this->getJson('/api/v1/nope')->assertNotFound()->assertJsonStructure(['message']);
         $this->get('/api/v1/nope')->assertNotFound()->assertJsonStructure(['message']);
     }
+
+    public function test_new_users_have_an_empty_private_profile(): void
+    {
+        $this->actingAs(User::factory()->create(), 'sanctum');
+        $this->getJson('/api/v1/profile')->assertOk()
+            ->assertJsonPath('user.profile', ['bio' => null, 'country_code' => null, 'portfolio_visibility' => 'private']);
+    }
+
+    public function test_profile_fields_are_optional_updatable_and_clearable(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user, 'sanctum');
+        $this->patchJson('/api/v1/profile', ['bio' => 'Learning <b>SOC</b> skills.', 'country_code' => 'ng', 'portfolio_visibility' => 'public'])
+            ->assertOk()->assertJsonPath('user.profile.bio', 'Learning SOC skills.')
+            ->assertJsonPath('user.profile.country_code', 'NG')->assertJsonPath('user.profile.portfolio_visibility', 'public');
+        $this->patchJson('/api/v1/profile', ['portfolio_visibility' => 'private', 'bio' => null, 'country_code' => null])
+            ->assertOk()->assertJsonPath('user.profile.portfolio_visibility', 'private')->assertJsonPath('user.profile.bio', null);
+        $this->patchJson('/api/v1/profile', [])->assertOk();   // empty update changes nothing
+        $this->assertDatabaseCount('user_profiles', 1);
+    }
+
+    public function test_profile_validation_rejects_bad_values(): void
+    {
+        $this->actingAs(User::factory()->create(), 'sanctum');
+        $this->patchJson('/api/v1/profile', ['portfolio_visibility' => 'everyone'])->assertStatus(422)->assertJsonValidationErrors('portfolio_visibility');
+        $this->patchJson('/api/v1/profile', ['country_code' => 'NGA'])->assertStatus(422)->assertJsonValidationErrors('country_code');
+        $this->patchJson('/api/v1/profile', ['country_code' => '12'])->assertStatus(422)->assertJsonValidationErrors('country_code');
+        $this->patchJson('/api/v1/profile', ['bio' => str_repeat('a', 501)])->assertStatus(422)->assertJsonValidationErrors('bio');
+    }
+
+    public function test_one_user_cannot_change_another_users_profile(): void
+    {
+        $other = User::factory()->create();
+        $me = User::factory()->create();
+        $this->actingAs($me, 'sanctum');
+        $this->patchJson('/api/v1/profile', ['bio' => 'mine', 'user_id' => $other->id])->assertOk();
+        $this->assertDatabaseMissing('user_profiles', ['user_id' => $other->id]);
+        $this->assertDatabaseHas('user_profiles', ['user_id' => $me->id, 'bio' => 'mine']);
+    }
+
+    public function test_website_profile_page_requires_sign_in_and_saves(): void
+    {
+        $this->get('/profile')->assertRedirect('/login');
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $this->get('/profile')->assertOk();
+        $this->patch('/profile', ['bio' => 'Hello', 'portfolio_visibility' => 'public'])->assertRedirect();
+        $this->assertDatabaseHas('user_profiles', ['user_id' => $user->id, 'bio' => 'Hello', 'portfolio_visibility' => 'public']);
+    }
 }

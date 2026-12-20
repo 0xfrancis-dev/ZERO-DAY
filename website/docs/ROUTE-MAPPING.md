@@ -9,7 +9,7 @@ All paths below are under `/api/v1`. Schemas, errors, rate limits and examples: 
 | `POST /auth/login` | `POST /auth/login` | `/auth` | unchanged |
 | `POST /auth/logout` | `POST /auth/logout` | `/auth` | unchanged |
 | `GET /me` | `GET /profile` (and `GET /auth/me`) | `/profile`, `/auth` | `/me` removed; same response |
-| (new) | `PATCH /profile` | `/profile` | display name only; added in Stage 2 |
+| (new) | `PATCH /profile` | `/profile` | optional profile fields (bio, country, visibility); Stage 2-3 |
 | `GET /academy/courses` | `GET /courses` | `/courses` | `/academy` group reserved for lessons/progress (Stage 3) |
 | `GET /academy/assessments/{key}` | `GET /assessments/{key}` | `/assessments` | |
 | `POST /academy/assessments/{key}/submit` | `POST /assessments/{key}/submit` | `/assessments` | |

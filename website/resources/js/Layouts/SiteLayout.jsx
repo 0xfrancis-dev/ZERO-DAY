@@ -13,6 +13,7 @@ export default function SiteLayout({ children }) {
                         {auth.user ? (
                             <>
                                 <Link className="hover:text-cyan" href="/dashboard">Dashboard</Link>
+                                <Link className="hover:text-cyan" href="/profile">Profile</Link>
                                 <button type="button" onClick={() => router.post('/logout')} className="hover:text-cyan">Sign out</button>
                             </>
                         ) : (

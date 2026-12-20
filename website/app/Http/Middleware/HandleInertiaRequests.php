@@ -14,6 +14,7 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             'auth' => ['user' => $request->user() ? ['name' => $request->user()->name, 'email' => $request->user()->email, 'is_admin' => (bool) $request->user()->is_admin] : null],
+            'flash' => ['status' => fn () => $request->session()->get('status')],
             'app' => ['name' => config('app.name'), 'disclaimer' => config('zeroday.disclaimer')],
         ]);
     }
