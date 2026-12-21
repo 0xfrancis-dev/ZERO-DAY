@@ -169,3 +169,28 @@ test('queue item never contains a client score, percent or completion time field
   const item = await q.enqueue('c', 'l1');
   assert.deepEqual(Object.keys(item).sort(), ['attempts', 'courseKey', 'idempotencyKey', 'lessonKey', 'nextAttemptAt', 'queuedAt', 'status']);
 });
+
+test('an item enqueued while a sync pass is in flight is NOT lost', async () => {
+  const clock = { t: 0 };
+  const { q } = make(clock);
+  await q.enqueue('c', 'l1');
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  const pass = q.process(async (i) => {
+    await gate; // simulate a slow network call
+    return ok(i.lessonKey);
+  });
+  await new Promise((r) => setTimeout(r, 5));
+  await q.enqueue('c', 'l2'); // user completes another lesson mid-sync
+  release();
+  const r = await pass;
+  assert.equal(r.synced.length, 1);
+  const left = await q.list();
+  assert.deepEqual(left.map((i) => i.lessonKey), ['l2']);
+});
+
+test('concurrent enqueues of different lessons are all kept', async () => {
+  const { q } = make({ t: 0 });
+  await Promise.all([q.enqueue('c', 'a'), q.enqueue('c', 'b'), q.enqueue('c', 'c'), q.enqueue('c', 'a')]);
+  assert.deepEqual((await q.list()).map((i) => i.lessonKey).sort(), ['a', 'b', 'c']);
+});

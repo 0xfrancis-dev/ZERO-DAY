@@ -28,14 +28,17 @@ export function useResource<T>(cacheKey: string | null, fetcher: () => Promise<T
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
   const alive = useRef(true);
+  const loadId = useRef(0);
 
   const load = useCallback(
     async (isRefresh: boolean) => {
+      const id = ++loadId.current;
+      const current = () => alive.current && id === loadId.current;
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       try {
         const fresh = await fetcherRef.current();
-        if (!alive.current) return;
+        if (!current()) return;
         setData(fresh);
         setError(null);
         setStale(false);
@@ -43,11 +46,11 @@ export function useResource<T>(cacheKey: string | null, fetcher: () => Promise<T
         setFetchedAt(now.toISOString());
         if (cacheKey) void dataCache.write(cacheKey, fresh, now);
       } catch (e) {
-        if (!alive.current) return;
+        if (!current()) return;
         const err = e instanceof Error ? e : new Error('Request failed');
         if (cacheKey && e instanceof ApiError && e.isOffline) {
           const cached = await dataCache.read<T>(cacheKey);
-          if (cached && alive.current) {
+          if (cached && current()) {
             setData(cached.data);
             setStale(true);
             setFetchedAt(cached.fetchedAt);
@@ -57,7 +60,7 @@ export function useResource<T>(cacheKey: string | null, fetcher: () => Promise<T
         }
         setError(err);
       } finally {
-        if (alive.current) {
+        if (current()) {
           setLoading(false);
           setRefreshing(false);
         }
@@ -68,6 +71,9 @@ export function useResource<T>(cacheKey: string | null, fetcher: () => Promise<T
 
   useEffect(() => {
     alive.current = true;
+    setData(null);
+    setError(null);
+    setStale(false);
     void load(false);
     return () => {
       alive.current = false;

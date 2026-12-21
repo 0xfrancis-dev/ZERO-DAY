@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, useRootNavigationState, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/auth/AuthContext';
@@ -26,14 +26,15 @@ function Gate() {
   const { status } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const navState = useRootNavigationState();
   const top = segments[0] as string | undefined;
 
   useEffect(() => {
-    if (status === 'loading') return;
+    if (status === 'loading' || !isApiConfigured || !navState?.key) return; // navigator must be mounted before redirecting
     const isPublic = top !== undefined && PUBLIC_ROUTES.has(top);
     if (status === 'signedOut' && !isPublic) router.replace('/(auth)/login');
     if (status === 'signedIn' && top === '(auth)') router.replace('/(tabs)');
-  }, [status, top, router]);
+  }, [status, top, router, navState?.key]);
 
   if (status === 'loading') {
     return (

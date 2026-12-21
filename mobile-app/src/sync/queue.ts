@@ -58,6 +58,15 @@ export interface ProcessResult {
 export type Performer = (item: QueueItem) => Promise<CompleteLessonResponse>;
 
 export class SyncQueue {
+  /** Serialises every read-modify-write on this queue (never held during network calls). */
+  private lock: Promise<unknown> = Promise.resolve();
+
+  private withLock<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.lock.then(fn, fn);
+    this.lock = run.catch(() => undefined);
+    return run;
+  }
+
   constructor(
     private readonly store: KeyValueStore,
     private readonly userKey: string,
@@ -88,7 +97,11 @@ export class SyncQueue {
   }
 
   /** Adds a completion. The same lesson is never queued twice. */
-  async enqueue(courseKey: string, lessonKey: string): Promise<QueueItem> {
+  enqueue(courseKey: string, lessonKey: string): Promise<QueueItem> {
+    return this.withLock(() => this.enqueueUnlocked(courseKey, lessonKey));
+  }
+
+  private async enqueueUnlocked(courseKey: string, lessonKey: string): Promise<QueueItem> {
     const items = await this.list();
     const existing = items.find((i) => i.courseKey === courseKey && i.lessonKey === lessonKey);
     if (existing) return existing;
@@ -147,14 +160,22 @@ export class SyncQueue {
         }
       }
     }
-    await this.save(remaining);
+    // Re-read under the lock and keep anything enqueued while we were talking to the server.
+    await this.withLock(async () => {
+      const snapshot = new Set(items.map((i) => i.idempotencyKey));
+      const latest = await this.list();
+      const added = latest.filter((i) => !snapshot.has(i.idempotencyKey));
+      await this.save([...remaining, ...added]);
+    });
     return result;
   }
 
   /** User chose "Retry" on an item that needs attention. */
-  async retryAttention(): Promise<void> {
-    const items = await this.list();
-    await this.save(items.map((i) => (i.status === 'needs_attention' ? { ...i, status: 'pending', attempts: 0, nextAttemptAt: 0 } : i)));
+  retryAttention(): Promise<void> {
+    return this.withLock(async () => {
+      const items = await this.list();
+      await this.save(items.map((i) => (i.status === 'needs_attention' ? { ...i, status: 'pending', attempts: 0, nextAttemptAt: 0 } : i)));
+    });
   }
 
   async clear(): Promise<void> {

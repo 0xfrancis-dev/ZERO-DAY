@@ -102,3 +102,7 @@ test('cache: corrupt entries read as a miss instead of throwing', async () => {
   store.map.set('zd.cache.v1.bad', '{not json');
   assert.equal(await new DataCache(store).read('bad'), null);
 });
+
+test('normalizePublicId survives malformed percent-encoding', () => {
+  assert.equal(normalizePublicId('http://h/api/v1/verify/%E0%A4'), '%E0%A4');
+});

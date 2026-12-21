@@ -47,5 +47,10 @@ export function validateLogin(f: { email: string; password: string }): FormError
 export function normalizePublicId(input: string): string {
   const t = input.trim();
   const m = t.match(/\/verify\/([^/?#\s]+)/);
-  return (m?.[1] ? decodeURIComponent(m[1]) : t).trim();
+  if (!m?.[1]) return t;
+  try {
+    return decodeURIComponent(m[1]).trim();
+  } catch {
+    return m[1].trim(); // malformed % sequence: use it as typed
+  }
 }

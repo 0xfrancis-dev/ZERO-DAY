@@ -8,12 +8,15 @@ Last updated: 21 December 2026 (second session). Branch `mobile-app` (only branc
 
 | Check | How | Result |
 |---|---|---|
-| Unit tests | `tsx --test tests/*.test.ts` (tsx 4.23.12, Node 22) | **44 tests, 44 pass, 0 fail** (adds sync queue, idempotency key, retry decision table, Retry-After, PATCH/header handling) |
+| Unit tests | `tsx --test tests/*.test.ts` (tsx 4.23.12, Node 22) | **47 tests, 47 pass, 0 fail** (includes sync queue, idempotency keys, retry table, and regression tests for the lost-update race and malformed verify links) |
 | Strict type check: tests + `src/api`, `src/logic`, `src/sync/idempotency.ts`, `src/sync/queue.ts`, `src/storage/cache.ts` | `tsc` 6.0.3 with real `@types/node` 22.20.8 / `@types/react` 19.3.4 | **no errors** |
 | `app.config.js` logic | 3 unit tests (`tests/buildconfig.test.ts`) | no cleartext plugin by default; added only when `ZD_ALLOW_CLEARTEXT=1`; input config not mutated |
 | `eas.json` / `app.json` content | unit tests | only the `test` profile allows cleartext; `preview`/`production` use `https://`; referenced asset files exist; no secret-like strings |
 | Cleartext option name | downloaded the `expo-build-properties@58.0.12` tarball and read its type definitions | `android.usesCleartextTraffic?: boolean` exists, and `app.plugin.js` is present, so the option name in `app.config.js` is correct |
 | JSON validity | parsed `package.json`, `app.json`, `eas.json` | valid |
+
+### Independent code review (read-only, no compiler)
+A separate reviewer read every `.tsx`/`.ts` file against Expo SDK 58 / expo-router / React Native APIs. It found: (1) deprecated `baseUrl` in `tsconfig.json`; (2) a lost-update race in the offline queue; (3) concurrent sync passes; (4) a possible "navigate before mount" crash when the API URL is unset; (5) an uncaught `decodeURIComponent` error on malformed verify links; (6) a stale-data edge case in `useResource` when its key changes. **All six were fixed** and (2), (3), (5) have regression tests. It found no route-name mismatches, bad imports or hook-rule violations. This is a read-through, not a compile.
 
 ### NOT verified by Agent 2 (cannot be done in the sandbox)
 

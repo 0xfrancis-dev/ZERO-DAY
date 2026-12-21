@@ -37,8 +37,8 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
 
   const run = useCallback(async (): Promise<ProcessResult | null> => {
     if (!queue || status !== 'signedIn') return null;
-    if (running.current) {
-      await running.current;
+    while (running.current) {
+      await running.current.catch(() => null);
     }
     const job = (async () => {
       const result = await queue.process((item) => services.completeLesson(item.courseKey, item.lessonKey, item.idempotencyKey));
