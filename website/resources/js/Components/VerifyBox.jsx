@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const STATUS = {
     valid: { label: 'Valid', tone: 'text-ok border-ok/40' },
@@ -9,13 +9,12 @@ const STATUS = {
 };
 
 /** Public certificate check against GET /api/v1/certificates/verify/{publicId}. Handles idle, loading, result, not-found, rate-limit and network failure. */
-export default function VerifyBox() {
-    const [id, setId] = useState('');
+export default function VerifyBox({ initialId = '', autoRun = false }) {
+    const [id, setId] = useState(initialId);
     const [state, setState] = useState({ phase: 'idle' });
 
-    async function submit(e) {
-        e.preventDefault();
-        const value = id.trim().toUpperCase();
+    async function check(raw) {
+        const value = raw.trim().toUpperCase();
         if (!value) return;
         setState({ phase: 'loading' });
         try {
@@ -27,6 +26,9 @@ export default function VerifyBox() {
             setState({ phase: 'error', message: 'Could not reach the verification service. Check your connection and try again.' });
         }
     }
+
+    const submit = (e) => { e.preventDefault(); check(id); };
+    useEffect(() => { if (autoRun && initialId) check(initialId); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     const body = state.phase === 'result' ? state.body : null;
     const status = body ? STATUS[body.status] ?? STATUS.unknown : null;

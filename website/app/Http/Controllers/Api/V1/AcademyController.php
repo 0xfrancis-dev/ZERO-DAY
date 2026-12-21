@@ -14,7 +14,7 @@ class AcademyController extends Controller
 {
     public function courses(): JsonResponse
     {
-        $courses = Course::where('published', true)->with('assessments:id,course_id,key,title,pass_percent,max_attempts')->orderBy('title')
+        $courses = Course::where('published', true)->with(['assessments' => fn ($q) => $q->where('kind', 'final')->select('id', 'course_id', 'key', 'title', 'pass_percent', 'max_attempts')])->orderBy('title')
             ->get(['id', 'key', 'title', 'description', 'difficulty', 'skills']);
         return response()->json(['courses' => $courses]);
     }
@@ -36,7 +36,7 @@ class AcademyController extends Controller
         try {
             return response()->json($service->submit($request->user(), $assessment, $data['answers']));
         } catch (RuleViolation $e) {
-            return response()->json(['message' => $e->getMessage()], 422);
+            return response()->json(['message' => $e->getMessage()], $e->status);
         }
     }
 }

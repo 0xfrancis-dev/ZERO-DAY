@@ -28,7 +28,7 @@ export default function Home() {
                         and build a record of what you can demonstrate.
                     </p>
                     <p className="mt-6 inline-block rounded-md border border-warn/40 px-3 py-2 text-sm text-warn" role="status">
-                        Foundation build: accounts and certificate checking are live; Academy lessons and assessments open in a later stage.
+                        Early access: two introductory programmes are open in draft form while their content is reviewed. Create an account to try them.
                     </p>
                 </section>
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AcademyController;
 use App\Http\Controllers\Api\V1\AdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CertificateController;
+use App\Http\Controllers\Api\V1\LearningController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -28,6 +29,15 @@ Route::prefix('v1')->group(function () {
         Route::patch('profile', [AuthController::class, 'updateProfile'])->middleware('throttle:20,1');
 
         Route::get('courses', [AcademyController::class, 'courses']);
+        Route::get('courses/{key}', [LearningController::class, 'course']);
+
+        Route::prefix('academy')->group(function () {
+            Route::get('progress', [LearningController::class, 'progress']);
+            Route::post('courses/{key}/enroll', [LearningController::class, 'enroll'])->middleware('throttle:20,1');
+            Route::delete('courses/{key}/enroll', [LearningController::class, 'withdraw'])->middleware('throttle:20,1');
+            Route::get('lessons/{key}', [LearningController::class, 'lesson']);
+            Route::post('lessons/{key}/complete', [LearningController::class, 'complete'])->middleware('throttle:60,1');
+        });
 
         Route::get('assessments/{key}', [AcademyController::class, 'assessment']);
         Route::post('assessments/{key}/submit', [AcademyController::class, 'submit'])->middleware('throttle:20,1');

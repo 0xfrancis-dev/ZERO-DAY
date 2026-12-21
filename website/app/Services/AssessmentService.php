@@ -7,11 +7,12 @@ use App\Domain\RuleViolation;
 use App\Models\Assessment;
 use App\Models\AssessmentAttempt;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /** Scores assessments on the server and issues the programme certificate when the pass mark is met. */
 class AssessmentService
 {
-    public function __construct(private readonly CertificateService $certificates)
+    public function __construct(private readonly CertificateService $certificates, private readonly AcademyService $academy)
     {
     }
 
@@ -21,6 +22,8 @@ class AssessmentService
      */
     public function submit(User $user, Assessment $assessment, array $answers): array
     {
+        $this->academy->assertCanAttempt($user, $assessment);
+
         $used = AssessmentAttempt::where('user_id', $user->id)->where('assessment_id', $assessment->id)->count();
         $last = AssessmentAttempt::where('user_id', $user->id)->where('assessment_id', $assessment->id)->latest('id')->first();
         $since = $last === null ? null : max(0, now()->timestamp - $last->created_at->timestamp);
@@ -33,15 +36,20 @@ class AssessmentService
         $result = AssessmentScorer::score($questions, $answers);
         $passed = AssessmentScorer::passed($result, (int) $assessment->pass_percent);
 
-        AssessmentAttempt::create([
-            'user_id' => $user->id, 'assessment_id' => $assessment->id, 'score_percent' => $result['percent'],
-            'passed' => $passed, 'answers' => $answers,
-        ]);
-
         $certificate = null;
-        if ($passed && $assessment->course->certificate_key) {
-            $certificate = $this->certificates->issue($user, $assessment->course);
-        }
+        DB::transaction(function () use ($user, $assessment, $result, $passed, $answers, &$certificate): void {
+            AssessmentAttempt::create([
+                'user_id' => $user->id, 'assessment_id' => $assessment->id, 'score_percent' => $result['percent'],
+                'passed' => $passed, 'answers' => $answers,
+            ]);
+            if ($passed) {
+                // Only the course's FINAL assessment can earn the programme certificate (module checks never do).
+                if ($assessment->kind === 'final' && $assessment->course->certificate_key) {
+                    $certificate = $this->certificates->issue($user, $assessment->course);
+                }
+                $this->academy->recordAssessmentPassed($user, $assessment);
+            }
+        });
 
         // Only the score and the verdict go back: never which individual answers were right, so answers cannot be harvested.
         return [

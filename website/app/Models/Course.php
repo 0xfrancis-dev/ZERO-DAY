@@ -11,6 +11,11 @@ class Course extends Model
 
     protected $casts = ['skills' => 'array', 'published' => 'boolean'];
 
+    public function modules(): HasMany
+    {
+        return $this->hasMany(CourseModule::class)->orderBy('position');
+    }
+
     public function assessments(): HasMany
     {
         return $this->hasMany(Assessment::class);

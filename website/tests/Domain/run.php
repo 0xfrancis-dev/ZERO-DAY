@@ -12,10 +12,12 @@ declare(strict_types=1);
 require __DIR__ . '/../../app/Domain/Certificates/CertificateSigner.php';
 require __DIR__ . '/../../app/Domain/Certificates/PublicIdGenerator.php';
 require __DIR__ . '/../../app/Domain/Academy/AssessmentScorer.php';
+require __DIR__ . '/../../app/Domain/Academy/ProgressCalculator.php';
 require __DIR__ . '/../../app/Domain/Game/VerifierException.php';
 require __DIR__ . '/../../app/Domain/Game/VerifierClient.php';
 
 use App\Domain\Academy\AssessmentScorer;
+use App\Domain\Academy\ProgressCalculator;
 use App\Domain\Certificates\CertificateSigner;
 use App\Domain\Certificates\PublicIdGenerator;
 use App\Domain\Game\VerifierClient;
@@ -156,6 +158,73 @@ if ($dll !== false && is_file($dll)) {
     check(str_contains($none['message'], 'Not eligible'), 'ROUND TRIP: no promotion without the missions and certificates');
 } else {
     echo "  SKIP  PHP -> .NET round trip (set ZERODAY_VERIFIER_DLL to run it)\n";
+}
+
+// ---- Academy progress rules ----
+$L = [['id' => 1, 'required' => true], ['id' => 2, 'required' => true], ['id' => 3, 'required' => false], ['id' => 4, 'required' => true]];
+$s0 = ProgressCalculator::summarise($L, []);
+check($s0['required_total'] === 3 && $s0['required_done'] === 0 && $s0['percent'] === 0 && $s0['next_lesson_id'] === 1 && !$s0['all_required_done'], 'progress: nothing done');
+$s1 = ProgressCalculator::summarise($L, [1, 3]);
+check($s1['required_done'] === 1 && $s1['percent'] === 33 && $s1['next_lesson_id'] === 2, 'progress: optional lessons do not count and percent rounds down');
+$s2 = ProgressCalculator::summarise($L, [1, 2, 4]);
+check($s2['all_required_done'] && $s2['percent'] === 100 && $s2['next_lesson_id'] === 3, 'progress: all required done even if an optional one is open');
+check(ProgressCalculator::summarise([], [])['percent'] === 0 && !ProgressCalculator::summarise([], [])['all_required_done'], 'progress: an empty course is never complete and has no division by zero');
+check(ProgressCalculator::summarise($L, [99])['required_done'] === 0, 'progress: unknown completed ids are ignored');
+check(ProgressCalculator::isCourseComplete(true, false, false), 'completion: lessons done and no final assessment completes the course');
+check(!ProgressCalculator::isCourseComplete(true, true, false), 'completion: a final assessment must be passed');
+check(ProgressCalculator::isCourseComplete(true, true, true), 'completion: lessons and final assessment passed');
+check(!ProgressCalculator::isCourseComplete(false, true, true), 'completion: a pass alone does not skip the lessons');
+check(ProgressCalculator::isUnlocked($L, [], 4, false), 'unlock: any lesson is open when sequential unlock is off');
+check(!ProgressCalculator::isUnlocked($L, [], 2, true) && ProgressCalculator::isUnlocked($L, [], 1, true), 'unlock: sequential blocks later lessons');
+check(ProgressCalculator::isUnlocked($L, [1, 2], 4, true), 'unlock: an uncompleted OPTIONAL lesson does not block');
+check(!ProgressCalculator::isUnlocked($L, [1, 2, 4], 99, false), 'unlock: an unknown lesson is never open');
+
+// ---- Seed content structure ----
+require __DIR__ . '/../../database/seeders/Content/Q.php';
+foreach (['cybersecurity-foundations', 'linux-command-line'] as $name) {
+    $c = require __DIR__ . "/../../database/seeders/Content/$name.php";
+    $problems = [];
+    $lessonKeys = [];
+    $checkCount = 0;
+    $qs = [];
+    foreach ($c['modules'] as $m) {
+        foreach ($m['lessons'] as $l) {
+            if (isset($lessonKeys[$l['key']])) { $problems[] = 'duplicate lesson key ' . $l['key']; }
+            $lessonKeys[$l['key']] = true;
+            if (!in_array($l['kind'], ['reading', 'guided_exercise', 'knowledge_check'], true)) { $problems[] = 'bad kind ' . $l['key']; }
+            if ($l['kind'] === 'knowledge_check') { $checkCount++; $qs[$l['key']] = $l['check'] ?? []; if (isset($l['body'])) { $problems[] = 'check has body ' . $l['key']; } }
+            elseif (trim($l['body'] ?? '') === '') { $problems[] = 'empty body ' . $l['key']; }
+            if (strlen($l['key']) > 96 || strlen($l['title']) > 160) { $problems[] = 'too long ' . $l['key']; }
+        }
+        $last = end($m['lessons']);
+        if (empty($m['no_check']) && $last['kind'] !== 'knowledge_check') { $problems[] = 'module should end with a check: ' . $m['key']; }
+    }
+    $qs['FINAL'] = $c['final']['questions'];
+    foreach ($qs as $set => $list) {
+        if ($list === []) { $problems[] = "no questions in $set"; }
+        foreach ($list as $i => $q) {
+            $where = "$set#" . ($i + 1);
+            if (trim($q['prompt']) === '') { $problems[] = "empty prompt $where"; }
+            if (in_array($q['type'], ['single', 'multi'], true)) {
+                $n = count($q['options']);
+                if ($n < 3 || count(array_unique($q['options'])) !== $n) { $problems[] = "bad options $where"; }
+                foreach ($q['correct'] as $idx) { if (!ctype_digit((string) $idx) || (int) $idx >= $n) { $problems[] = "correct out of range $where"; } }
+                if ($q['type'] === 'single' && count($q['correct']) !== 1) { $problems[] = "single needs one answer $where"; }
+                if ($q['type'] === 'multi' && count($q['correct']) < 2) { $problems[] = "multi needs 2+ answers $where"; }
+            }
+            if ($q['type'] === 'truefalse' && !is_bool($q['correct'][0])) { $problems[] = "truefalse needs bool $where"; }
+            if ($q['type'] === 'short' && ($q['correct'] === [] || trim((string) $q['correct'][0]) === '')) { $problems[] = "short needs an answer $where"; }
+        }
+    }
+    check(count($c['final']['questions']) === 20, "content $name: final assessment has 20 questions");
+    check($checkCount === count(array_filter($c['modules'], fn ($m) => empty($m['no_check']))), "content $name: every module except a flagged capstone has exactly one knowledge check");
+    check($problems === [], "content $name: structure is valid" . ($problems ? ' (' . implode('; ', array_slice($problems, 0, 4)) . ')' : ''));
+    // A passing run must be possible and a blank paper must fail, using the real scorer.
+    $final = [];
+    foreach ($c['final']['questions'] as $i => $q) { $final[] = ['id' => $i + 1, 'type' => $q['type'], 'correct' => $q['correct'], 'points' => $q['points']]; }
+    $perfect = [];
+    foreach ($final as $q) { $perfect[$q['id']] = $q['type'] === 'multi' ? $q['correct'] : $q['correct'][0]; }
+    check(AssessmentScorer::score($final, $perfect)['percent'] === 100 && AssessmentScorer::score($final, [])['percent'] === 0, "content $name: perfect answers score 100 and a blank paper scores 0");
 }
 
 echo "\n$passed passed, $failed failed\n";

@@ -21,5 +21,11 @@ return [
         'timeout' => (int) env('ZERODAY_VERIFIER_TIMEOUT', 20),
     ],
 
+    // Academy rules (owner decisions 2026-12-20): lessons must be finished before the final assessment; lessons open in any order.
+    'require_lessons_for_assessment' => (bool) env('ZERODAY_REQUIRE_LESSONS', true),
+    'sequential_lessons' => (bool) env('ZERODAY_SEQUENTIAL_LESSONS', false),
+    // Set true only after a qualified reviewer has approved the lesson and question content.
+    'content_reviewed' => (bool) env('ZERODAY_CONTENT_REVIEWED', false),
+
     'assessment_cooldown_seconds' => (int) env('ZERODAY_ASSESSMENT_COOLDOWN', 30),
 ];

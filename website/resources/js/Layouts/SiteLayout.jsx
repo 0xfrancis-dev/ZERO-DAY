@@ -12,6 +12,8 @@ export default function SiteLayout({ children }) {
                     <nav aria-label="Primary" className="flex items-center gap-4 text-sm text-muted">
                         {auth.user ? (
                             <>
+                                <Link className="hover:text-cyan" href="/academy">Academy</Link>
+                                <Link className="hover:text-cyan" href="/certificates">Certificates</Link>
                                 <Link className="hover:text-cyan" href="/dashboard">Dashboard</Link>
                                 <Link className="hover:text-cyan" href="/profile">Profile</Link>
                                 <button type="button" onClick={() => router.post('/logout')} className="hover:text-cyan">Sign out</button>

@@ -22,7 +22,7 @@ class AuthAndCertificateTest extends TestCase
     {
         parent::setUp();
         $keys = CertificateSigner::generateKeypair();
-        config(['zeroday.certificate_keys.public' => $keys['public'], 'zeroday.certificate_keys.secret' => $keys['secret'], 'zeroday.assessment_cooldown_seconds' => 0]);
+        config(['zeroday.certificate_keys.public' => $keys['public'], 'zeroday.certificate_keys.secret' => $keys['secret'], 'zeroday.assessment_cooldown_seconds' => 0, 'zeroday.require_lessons_for_assessment' => false]);
         $this->app->forgetInstance(CertificateSigner::class);
         $this->seed(AcademySeeder::class);
     }
