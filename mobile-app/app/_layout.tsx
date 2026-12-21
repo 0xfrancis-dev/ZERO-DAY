@@ -3,6 +3,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/auth/AuthContext';
+import { SyncProvider } from '../src/sync/SyncProvider';
 import { Body, Button, H1, LoadingView, Notice, Screen } from '../src/components/ui';
 import { isApiConfigured } from '../src/config/env';
 import { colors } from '../src/theme';
@@ -65,7 +66,11 @@ function Gate() {
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="course/[key]" options={{ title: 'Course' }} />
+        <Stack.Screen name="lesson/[course]/[lesson]" options={{ title: 'Lesson' }} />
         <Stack.Screen name="assessment/[key]" options={{ title: 'Assessment' }} />
+        <Stack.Screen name="achievements" options={{ title: 'Achievements' }} />
+        <Stack.Screen name="portfolio" options={{ title: 'Portfolio' }} />
+        <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="verify" options={{ title: 'Verify certificate' }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
       </Stack>
@@ -78,7 +83,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="light" />
       <AuthProvider>
-        <Gate />
+        <SyncProvider>
+          <Gate />
+        </SyncProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

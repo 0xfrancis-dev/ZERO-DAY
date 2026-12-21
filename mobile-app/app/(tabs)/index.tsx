@@ -2,6 +2,7 @@ import React from 'react';
 import { Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthContext';
+import { PendingSync } from '../../src/components/PendingSync';
 import { Body, Button, Card, H1, H2, Notice, Row, Screen, StaleBanner } from '../../src/components/ui';
 import { useResource } from '../../src/hooks/useResource';
 import { summaryRows } from '../../src/logic/display';
@@ -26,6 +27,8 @@ export default function Home() {
 
       {(offlineSession || career.stale) && <StaleBanner fetchedAt={career.fetchedAt} />}
 
+      <PendingSync />
+
       <Card>
         <H2>Credentials</H2>
         <Row label="Active programme certificates" value={String(certificateKeys.length)} />
@@ -49,6 +52,12 @@ export default function Home() {
         <H2>Academy</H2>
         <Body muted>Browse courses and take assessments. Certificates are issued by the ZERO//DAY server when you pass.</Body>
         <Button title="Browse courses" onPress={() => router.push('/(tabs)/academy')} />
+      </Card>
+      <Card>
+        <H2>More</H2>
+        <Button title="Achievements" variant="secondary" onPress={() => router.push('/achievements')} />
+        <Button title="Portfolio" variant="secondary" onPress={() => router.push('/portfolio')} />
+        <Button title="Notifications" variant="secondary" onPress={() => router.push('/notifications')} />
       </Card>
       <Text style={{ height: space.md }} />
     </Screen>

@@ -48,7 +48,7 @@ Notes:
 
 ```powershell
 npm run typecheck   # tsc --noEmit over the whole app (needs npm install first)
-npm test            # unit tests: API client, validation, assessment logic, cache
+npm test            # unit tests (44): API client, validation, assessment logic, cache
 ```
 
 `npm test` only needs `tsx` (a dev dependency); the tests import no React Native code.
@@ -84,9 +84,9 @@ iPhone: follow `IPHONE-DEV-GUIDE.md` (Expo Go from Windows, no Mac needed). Andr
 - `RECONCILIATION-TABLE.md`: the 8 mismatches between the shared contracts and the archive's real routes, with a recommended authoritative route and the impact on each agent.
 - `PROPOSED-CONTRACT-ADDITIONS.md`: proposed lessons, progress, achievements, portfolio, notifications and idempotency endpoints. Not approved, not implemented.
 
-## Not available yet
+## Server support still needed
 
-Lessons, per-lesson progress, portfolio and notifications have no endpoints in the audited API, so the app does not show them. See `STATUS.md` and `INTEGRATION-HANDOVER.md`.
+Lessons, progress, achievements, portfolio and notifications are implemented in the app (owner-approved additions) but the backend does not provide these routes yet. Until it does, those screens show "Not available yet" and the course screen uses the basic view. See `STATUS.md` and `INTEGRATION-HANDOVER.md`.
 
 ## Building installable apps (later)
 

@@ -65,5 +65,24 @@ Mark each **Pass / Fail** and attach a screenshot for every Fail.
 | 26 | Accessibility | Larger system font size; TalkBack on | Text readable; buttons announced with names |
 | 27 | Startup | Cold start | Loading screen then content in a few seconds |
 
+## C2. Approved additions (the server may not provide these yet)
+
+On a server WITHOUT the new routes the expected result is a friendly "Not available yet" and the old basic course view. On a server WITH them, check the real behaviour.
+
+| # | Area | Steps | Expected |
+|---|---|---|---|
+| 28 | Course detail fallback | Open a course on a server without course-detail | Basic view + note "Lessons ... not available yet"; assessments still work |
+| 29 | Lessons | (new server) open a course > lesson | Headings, text, lists, code blocks (display only), callouts render; unknown blocks ignored |
+| 30 | Complete lesson | Tap Mark lesson complete | "Progress saved on the server"; course % comes from the server |
+| 31 | Complete twice | Complete the same lesson again (reload and retry) | "Already completed"; progress unchanged |
+| 32 | Offline completion | Airplane mode > Mark complete | Badge/notice "Pending sync", not counted in the server % |
+| 33 | Sync on reconnect | Turn airplane mode off, wait or tap Sync now | Pending clears; progress increases once (not twice) |
+| 34 | Lost response | (server dev) complete a lesson while killing the connection after the server processed it, then retry | Same Idempotency-Key replayed; progress increases once |
+| 35 | Sign-out clears queue | With a pending item, Sign out | Queue removed; signing in as another account shows no pending item |
+| 36 | Expired token with pending item | Revoke the token, open app | Sign-in screen; after signing in as the SAME user the item syncs |
+| 37 | Achievements | Home > Achievements | List, or "Not available yet" / "No achievements yet" |
+| 38 | Portfolio | Home > Portfolio, toggle public | Switch changes only after server confirms; offline: toggle disabled |
+| 39 | Notifications | Home > Notifications, tap one, Mark all read | Marked only after server confirms; Load more works |
+
 ## D. What to send back
 For each failure: test number, a screenshot, phone model + Android version, Expo Go or APK, and any red error text. Do not include passwords or tokens in screenshots.

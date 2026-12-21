@@ -1,5 +1,12 @@
 import type { ApiClient } from './client';
 import type {
+  AchievementsResponse,
+  CompleteLessonResponse,
+  CourseDetail,
+  LessonContent,
+  NotificationsResponse,
+  PortfolioResponse,
+  ProgressResponse,
   AnswerMap,
   AssessmentPaper,
   AuthResponse,
@@ -27,6 +34,18 @@ export const endpoints = {
   verify: (publicId: string) => `/verify/${encodeURIComponent(publicId)}`,
   career: '/game/career',
   promote: '/game/promote',
+  // Owner-approved additions; server support pending
+  courseDetail: (course: string) => `/academy/courses/${encodeURIComponent(course)}`,
+  lesson: (course: string, lesson: string) => `/academy/courses/${encodeURIComponent(course)}/lessons/${encodeURIComponent(lesson)}`,
+  completeLesson: (course: string, lesson: string) =>
+    `/academy/courses/${encodeURIComponent(course)}/lessons/${encodeURIComponent(lesson)}/complete`,
+  progress: '/academy/progress',
+  achievements: '/game/achievements',
+  portfolio: '/portfolio',
+  portfolioVisibility: '/portfolio/visibility',
+  notifications: '/notifications',
+  notificationRead: (id: string) => `/notifications/${encodeURIComponent(id)}/read`,
+  notificationsReadAll: '/notifications/read-all',
 } as const;
 
 export function createServices(api: ApiClient) {
@@ -45,6 +64,27 @@ export function createServices(api: ApiClient) {
     verify: (publicId: string) => api.request<VerifyResponse>(endpoints.verify(publicId), { auth: false }),
     career: () => api.request<CareerResponse>(endpoints.career),
     promote: () => api.request<PromoteResponse>(endpoints.promote, { method: 'POST' }),
+    courseDetail: (course: string) => api.request<CourseDetail>(endpoints.courseDetail(course)),
+    lesson: (course: string, lesson: string) => api.request<LessonContent>(endpoints.lesson(course, lesson)),
+    /** Body is empty on purpose: the server stamps the time and accepts no client score or percent. */
+    completeLesson: (course: string, lesson: string, idempotencyKey: string) =>
+      api.request<CompleteLessonResponse>(endpoints.completeLesson(course, lesson), {
+        method: 'POST',
+        body: {},
+        headers: { 'Idempotency-Key': idempotencyKey },
+      }),
+    progress: () => api.request<ProgressResponse>(endpoints.progress),
+    achievements: () => api.request<AchievementsResponse>(endpoints.achievements),
+    portfolio: () => api.request<PortfolioResponse>(endpoints.portfolio),
+    setPortfolioVisibility: (isPublic: boolean) =>
+      api.request<{ visibility: PortfolioResponse['visibility'] }>(endpoints.portfolioVisibility, {
+        method: 'PATCH',
+        body: { is_public: isPublic },
+      }),
+    notifications: (cursor?: string) =>
+      api.request<NotificationsResponse>(`${endpoints.notifications}?limit=20${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`),
+    markNotificationRead: (id: string) => api.request<unknown>(endpoints.notificationRead(id), { method: 'POST', body: {} }),
+    markAllNotificationsRead: () => api.request<unknown>(endpoints.notificationsReadAll, { method: 'POST', body: {} }),
   };
 }
 

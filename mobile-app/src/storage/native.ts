@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
-import { DataCache } from './cache';
+import { DataCache, type KeyValueStore } from './cache';
 
 const TOKEN_KEY = 'zd.token';
 
@@ -11,9 +11,11 @@ export const tokenStore = {
   clear: (): Promise<void> => SecureStore.deleteItemAsync(TOKEN_KEY),
 };
 
-export const dataCache = new DataCache({
+export const kvStore: KeyValueStore = {
   getItem: (k) => AsyncStorage.getItem(k),
   setItem: (k, v) => AsyncStorage.setItem(k, v),
   removeItem: (k) => AsyncStorage.removeItem(k),
   getAllKeys: () => AsyncStorage.getAllKeys(),
-});
+};
+
+export const dataCache = new DataCache(kvStore);

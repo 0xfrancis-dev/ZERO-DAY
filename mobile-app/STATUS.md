@@ -1,6 +1,6 @@
 # Mobile status (Agent 2)
 
-Last updated: 21 December 2026. Branch `mobile-app` (only branch/folder touched: `/mobile-app`).
+Last updated: 21 December 2026 (second session). Branch `mobile-app` (only branch/folder touched: `/mobile-app`).
 
 ## 1. Verification evidence
 
@@ -8,8 +8,8 @@ Last updated: 21 December 2026. Branch `mobile-app` (only branch/folder touched:
 
 | Check | How | Result |
 |---|---|---|
-| Unit tests | `tsx --test tests/*.test.ts` (tsx 4.23.12, Node 22) | **31 tests, 31 pass, 0 fail** |
-| Strict type check: tests + `src/api`, `src/logic`, `src/storage/cache.ts` | `tsc` 6.0.3 with real `@types/node` 22.20.8 / `@types/react` 19.3.4 | **no errors** |
+| Unit tests | `tsx --test tests/*.test.ts` (tsx 4.23.12, Node 22) | **44 tests, 44 pass, 0 fail** (adds sync queue, idempotency key, retry decision table, Retry-After, PATCH/header handling) |
+| Strict type check: tests + `src/api`, `src/logic`, `src/sync/idempotency.ts`, `src/sync/queue.ts`, `src/storage/cache.ts` | `tsc` 6.0.3 with real `@types/node` 22.20.8 / `@types/react` 19.3.4 | **no errors** |
 | `app.config.js` logic | 3 unit tests (`tests/buildconfig.test.ts`) | no cleartext plugin by default; added only when `ZD_ALLOW_CLEARTEXT=1`; input config not mutated |
 | `eas.json` / `app.json` content | unit tests | only the `test` profile allows cleartext; `preview`/`production` use `https://`; referenced asset files exist; no secret-like strings |
 | Cleartext option name | downloaded the `expo-build-properties@58.0.12` tarball and read its type definitions | `android.usesCleartextTraffic?: boolean` exists, and `app.plugin.js` is present, so the option name in `app.config.js` is correct |
@@ -23,6 +23,7 @@ Package installs are disabled here, so the React Native / Expo dependency tree w
 |---|---|
 | Full-project `tsc --noEmit` (`npm run typecheck`) | **Not run.** All `.tsx` screens and `src/auth`, `src/hooks`, `src/storage/native.ts`, `src/components/*` have never been compiled by Agent 2 |
 | `ConnectionCheck.tsx` and its use on the sign-in and Profile screens | **Untested.** Its logic (`src/logic/connection.ts`) is unit-tested and type-checked; the React Native component is not compiled or run |
+| **New screens and providers: lesson reader, upgraded course screen, achievements, portfolio, notifications, `SyncProvider`, `PendingSync`, Home "More" card** | **Untested.** Written against the approved proposal; never compiled or run. Their logic (queue, keys, retries) is unit-tested |
 | Tab icons (`@expo/vector-icons`) and `ErrorBoundary` in `app/_layout.tsx` | **Untested** (added after the owner's first run) |
 | `app.config.js` + `expo-build-properties` inside a real Expo/EAS build | **Untested.** Only the config logic and option name are verified |
 | EAS `test` / `preview` / `production` builds | **Not run** (needs an Expo account and network) |
@@ -45,6 +46,14 @@ Package installs are disabled here, so the React Native / Expo dependency tree w
 - Server connection diagnostic (sign-in and Profile screens).
 - Documentation: `README.md`, `INTEGRATION-HANDOVER.md`, `TEST-CHECKLIST.md` (27 cases), `IPHONE-DEV-GUIDE.md`, `RECONCILIATION-TABLE.md`, `PROPOSED-CONTRACT-ADDITIONS.md`.
 
+## 2b. Implemented in this session (owner approved the additions; mobile client only)
+
+- Lesson reader (heading/paragraph/list/code/callout blocks; code is display-only, never executed), course detail with server progress and modules, Continue button.
+- Offline completion queue: per-user, ordered, persisted, one Idempotency-Key per action reused on retries, backoff 5 s / 30 s / 2 min / 10 min, honours Retry-After, pauses on 401, drops on 404/422, "needs attention" after 20 tries, cleared on explicit sign-out (kept on forced expiry for the same account).
+- Honest offline UI: "Pending sync" badges and banner; server progress is never merged with pending items.
+- Achievements, portfolio (visibility switch changes only after server confirms), notifications (read/mark-all/load more) screens.
+- All new calls treat 404/405/501 as "Not available yet"; the course screen falls back to the old basic view. Against the CURRENT backend (no such routes) nothing new works yet, by design.
+
 ## 3. Partial
 
 - Career `summary` and `career` text render generically because their shape is not documented in the shared contract.
@@ -57,19 +66,20 @@ Package installs are disabled here, so the React Native / Expo dependency tree w
 
 | Feature | Blocker |
 |---|---|
-| Lessons, lesson progress, course progress %, enrolment | No endpoint. Proposed as A1-A4 in `PROPOSED-CONTRACT-ADDITIONS.md`; **awaiting owner approval** |
-| Offline lesson reading and queued sync | Needs the lesson endpoints and the `Idempotency-Key` convention (proposed, not approved) |
-| Achievements | No endpoint. Proposed `GET /game/achievements`; awaiting approval |
-| Portfolio | No endpoint. Proposed; awaiting approval |
-| Notifications | No endpoint. Proposed; awaiting approval. Push notifications not proposed |
+| Lessons, lesson progress, course progress %, enrolment | **Client done; backend missing.** Owner approved the proposal; Agent 1 must implement A1-A4. Not published into `/shared` |
+| Offline lesson reading and queued sync | Client done; needs the lesson endpoints and server-side `Idempotency-Key` handling (Agent 1) |
+| Achievements | Client done; `GET /game/achievements` missing on backend |
+| Portfolio | Client done; endpoints missing on backend |
+| Notifications | Client done; endpoints missing on backend. Push notifications not proposed |
 | Structured career screen | `summary` shape undocumented |
 | Profile editing, password reset, email verification, social sign-in, community | No endpoint |
 | Certificate PDF/QR | Backend marks as unfinished |
 | Per-question assessment feedback | Server deliberately withholds it |
 | Runnable development API | Archive has only partial Laravel files; a runnable server must come from Agent 1 (`/website`). Not verified to exist |
-| Route-name reconciliation | `RECONCILIATION-TABLE.md` awaits owner decision. Shared contracts untouched |
+| Route-name reconciliation | `RECONCILIATION-TABLE.md` awaits owner decision. Shared contracts untouched. Owner has not yet amended `/shared` for the approved additions |
 
 ## 5. Other gaps
+- `GET /academy/progress` has a typed service but no screen yet (not needed until the dashboard shows learning progress).
 - No screen-reader / TalkBack / VoiceOver audit; no tests for React Native screens.
 - Missing `package-lock.json` (generate with the first `npm install` and commit it).
 

@@ -95,3 +95,30 @@ test('services use documented paths and the answers body shape', async () => {
   assert.equal(calls[1]!.url, 'http://x.test/api/v1/game/promote');
   assert.equal(calls[1]!.init.method, 'POST');
 });
+
+test('lesson completion sends Idempotency-Key, empty body and Retry-After is parsed', async () => {
+  const calls: Call[] = [];
+  const api = new ApiClient({ ...base, fetchImpl: fakeFetch([{ status: 200, body: {} }], calls) });
+  await createServices(api).completeLesson('c1', 'l1', '3f1c2b9e-7a64-4d0e-9d52-1b0f6f2d8a11');
+  const h = calls[0]!.init.headers as Record<string, string>;
+  assert.equal(h['Idempotency-Key'], '3f1c2b9e-7a64-4d0e-9d52-1b0f6f2d8a11');
+  assert.equal(calls[0]!.url, 'http://x.test/api/v1/academy/courses/c1/lessons/l1/complete');
+  assert.equal(calls[0]!.init.body, '{}');
+
+  const limited = (async () => new Response('{}', { status: 429, headers: { 'Retry-After': '7' } })) as unknown as typeof fetch;
+  await assert.rejects(
+    () => new ApiClient({ ...base, getRetries: 0, fetchImpl: limited }).request('/me'),
+    (e: unknown) => e instanceof ApiError && e.kind === 'rate_limited' && e.retryAfterSeconds === 7,
+  );
+  const conflict = (async () => new Response('{}', { status: 409 })) as unknown as typeof fetch;
+  await assert.rejects(() => new ApiClient({ ...base, fetchImpl: conflict }).request('/x', { method: 'POST', body: {} }), (e: unknown) => e instanceof ApiError && e.kind === 'conflict');
+});
+
+test('PATCH is never retried and portfolio visibility sends the documented body', async () => {
+  const calls: Call[] = [];
+  const api = new ApiClient({ ...base, fetchImpl: fakeFetch(['throw', { status: 200, body: {} }], calls) });
+  await assert.rejects(() => createServices(api).setPortfolioVisibility(true));
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0]!.init.method, 'PATCH');
+  assert.equal(calls[0]!.init.body, '{"is_public":true}');
+});

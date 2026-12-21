@@ -4,7 +4,8 @@ import { createServices, type Services } from '../api/services';
 import type { ApiUser, LoginInput, RegisterInput } from '../api/types';
 import { ApiError } from '../api/errors';
 import { API_BASE_URL } from '../config/env';
-import { dataCache, tokenStore } from '../storage/native';
+import { clearAllQueues } from '../sync/queue';
+import { dataCache, kvStore, tokenStore } from '../storage/native';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
@@ -134,6 +135,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       /* offline or already expired: still sign out locally */
     }
+    // Explicit sign-out also removes unsent offline completions. A forced 401 sign-out keeps them for the same account.
+    await clearAllQueues(kvStore);
     await clearLocal();
   }, [services, clearLocal]);
 

@@ -58,3 +58,21 @@ The mobile career screen reads `GET /game/career` and requests promotion through
 ## Device test results
 
 None yet. The app has not been run in Expo Go (see `STATUS.md`).
+
+
+## Approved additions the mobile client now calls (backend NOT yet providing them)
+
+Owner approved the proposal on 21 Dec 2026; defaults from `PROPOSED-CONTRACT-ADDITIONS.md` section 10 were used (slug keys, implicit enrolment, server decides assessment lock, achievements as awarded rows, no Idempotency-Key on the existing assessment submit, Sanctum bearer tokens). The shared contracts have NOT been amended.
+
+| Method and route | Used by | Notes |
+|---|---|---|
+| `GET /academy/courses/{courseKey}` | Course screen | Falls back to the basic course view on 404 |
+| `GET /academy/courses/{courseKey}/lessons/{lessonKey}` | Lesson reader | Cached for offline reading |
+| `POST /academy/courses/{courseKey}/lessons/{lessonKey}/complete` | Lesson reader, offline queue | Header `Idempotency-Key` (UUIDv4), body `{}`; queued offline; never retried with a new key |
+| `GET /academy/progress` | (service defined; no screen yet) | |
+| `GET /game/achievements` | Achievements screen | |
+| `GET /portfolio`, `PATCH /portfolio/visibility` `{is_public}` | Portfolio screen | Switch changes only after the server confirms |
+| `GET /notifications`, `POST /notifications/{id}/read`, `POST /notifications/read-all` | Notifications screen | Cursor paging `?limit=20&cursor=` |
+
+Agent 1 must implement exactly these shapes (see the proposal for examples) or tell the owner what differs. A 404/405/501 is treated as "not available yet".
+Idempotency handling the app expects: replay returns the stored response (200); `409` + `Retry-After` while in progress; `422` for key reuse with a different request; the app reuses the same key on every retry and honours `Retry-After` on 409/429.

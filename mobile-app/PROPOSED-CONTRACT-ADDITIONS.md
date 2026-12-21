@@ -1,8 +1,8 @@
 # Proposed API additions for review
 
-**Status: PROPOSAL ONLY. Not approved, not published, not implemented.**
+**Status (21 Dec 2026): owner replied "I approve". Interpreted as approval to implement the MOBILE CLIENT side using the default answers listed in section 10. Still NOT published into `/shared`, and NOT implemented on the backend (Agent 1). Until the backend ships these routes the app shows "Not available yet" (404 handled).**
 - `shared/SHARED-CONTRACT.md` and `shared/API_CONTRACT.md` were **not modified**.
-- The mobile app calls **none** of the new endpoints below. It calls only the endpoints listed in `INTEGRATION-HANDOVER.md`.
+- The mobile app now calls the new endpoints below (client implemented, see `STATUS.md`); against a server that lacks them it degrades gracefully. Shared contracts are unchanged; the owner must still amend them.
 - Every column and table below is a suggestion. SHARED-CONTRACT section 4 says exact schema needs owner approval.
 - Author: Agent 2 (mobile). Backend decisions belong to Agent 1 and the owner.
 

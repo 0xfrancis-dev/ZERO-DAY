@@ -14,11 +14,13 @@ export interface ApiClientOptions {
 }
 
 export interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PATCH';
   body?: unknown;
   /** Public endpoints never send the token and never trigger onUnauthorized. */
   auth?: boolean;
   signal?: AbortSignal;
+  /** Extra request headers (for example Idempotency-Key). */
+  headers?: Record<string, string>;
 }
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -62,7 +64,7 @@ export class ApiClient {
 
   private async once<T>(path: string, method: string, options: RequestOptions): Promise<T> {
     const useAuth = options.auth !== false;
-    const headers: Record<string, string> = { Accept: 'application/json' };
+    const headers: Record<string, string> = { Accept: 'application/json', ...(options.headers ?? {}) };
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
     if (useAuth) {
       const token = await this.opts.getToken();
@@ -106,7 +108,8 @@ export class ApiClient {
       const body = (data ?? {}) as ApiErrorBody;
       const kind = kindFromStatus(res.status);
       if (kind === 'unauthorized' && useAuth) this.opts.onUnauthorized?.();
-      throw new ApiError(kind, res.status, body.message ?? `Request failed (${res.status}).`, body.errors ?? {});
+      const ra = Number(res.headers.get('Retry-After'));
+      throw new ApiError(kind, res.status, body.message ?? `Request failed (${res.status}).`, body.errors ?? {}, Number.isFinite(ra) && ra > 0 ? ra : null);
     }
     return data as T;
   }
