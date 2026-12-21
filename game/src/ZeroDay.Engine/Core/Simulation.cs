@@ -12,6 +12,8 @@ namespace ZeroDay.Engine.Core
         public string Id;
         public string Title;
         public string Hint;
+        /// <summary>Optional explanation printed in the terminal when this objective is completed (used by training lessons).</summary>
+        public string Teach;
         public Func<SimulationState, bool> Check;
         public bool Completed;
     }
@@ -98,6 +100,11 @@ namespace ZeroDay.Engine.Core
         /// <summary>Campaign attempt number (0 = not part of a campaign). Makes recording a result idempotent.</summary>
         public int AttemptId;
         public List<TranscriptEntry> Transcript = new List<TranscriptEntry>();
+        /// <summary>The most recent command line, its exit code and its visible output (so objectives can check what the player just did).</summary>
+        public string LastCommand = "", LastOutput = "";
+        public int LastExit;
+        /// <summary>Messages queued by objectives that completed during the last command.</summary>
+        public List<string> Notices = new List<string>();
         public int NextConversationId = 1;
 
         public SimulationState(MissionDefinition mission)
@@ -130,7 +137,11 @@ namespace ZeroDay.Engine.Core
         public void EvaluateObjectives()
         {
             foreach (var o in Objectives)
-                if (!o.Completed && o.Check(this)) o.Completed = true;
+                if (!o.Completed && o.Check(this))
+                {
+                    o.Completed = true;
+                    if (!string.IsNullOrEmpty(o.Teach)) Notices.Add("[OK] " + o.Title + "\n     " + o.Teach.Replace("\n", "\n     "));
+                }
         }
 
         public Objective NextObjective { get { return Objectives.FirstOrDefault(o => !o.Completed); } }

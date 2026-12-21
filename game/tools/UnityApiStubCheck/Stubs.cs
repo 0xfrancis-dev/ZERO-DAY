@@ -77,6 +77,7 @@ namespace UnityEngine
     public static class Time { public static float deltaTime, unscaledDeltaTime, unscaledTime; public static int frameCount; }
     public static class Debug { public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } }
     public static class Application { public static string persistentDataPath; public static void Quit() { } }
+    public static class SystemInfo { public static string deviceUniqueIdentifier = "stub"; }
     public static class Screen { public static int width, height; }
     public enum CursorLockMode { None, Locked }
     public static class Cursor { public static CursorLockMode lockState; public static bool visible; }

@@ -13,6 +13,7 @@ Owner: Agent 3, branch `game`, folder `/game` only. Laravel (Agent 1) is the aut
 | `tests/ZeroDay.Engine.Tests/` | Dependency-free test runner |
 | `tools/ZeroDay.Console/` | Playable text front-end for the engine (no Unity needed) |
 | `tools/UnityApiStubCheck/` | Compiles Unity scripts against API stubs (no Unity needed) |
+| `src/ZeroDay.Engine/Training/` | Training Lab lessons (Linux, PowerShell, networking, Python) |
 | `backend/verifier/` | .NET host of the engine used by Laravel to replay/grade transcripts |
 | `docs/reference/` | Archive docs kept for reference (not contract) |
 
@@ -33,12 +34,16 @@ The tests and verifier compile `src/ZeroDay.Engine` directly, so they always use
 ## Commands
 ```
 cd tests/ZeroDay.Engine.Tests && dotnet run          # engine tests
+cd tools/UnityApiStubCheck && dotnet build           # compile Unity scripts against stubs
 cd tools/ZeroDay.Console && dotnet run -- M01        # play a mission in text mode (M01..M06, add "advanced")
 sh tools/check-sync.sh                               # engine/Unity drift check
 ```
 
 ## Build steps
-No Unity build has been produced or verified yet. See `STATUS.md`.
+No Unity build has been produced or verified yet (Unity is not installed in the authoring environment). Planned steps on a Windows PC:
+1. Follow `unity/UNITY-SETUP.md` (Unity 2021.3 LTS, Input System 1.7.x, Windows Mono build support only).
+2. Menu **ZERO-DAY > Build SOC Scene**, then Play.
+3. File > Build Settings > Windows x86_64 > Build. Record the result in `STATUS.md`.
 
 ## Safety
 The terminal never executes host commands and never touches a network. All systems, hosts, logs and hashes are fictional data inside the engine.

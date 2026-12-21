@@ -13,7 +13,7 @@ using System.IO;
 namespace ZeroDay.Engine.Tests
 {
     /// <summary>Dependency-free test runner: `dotnet run` exits non-zero if any test fails.</summary>
-    public static class Program
+    public static partial class Program
     {
         private static int _passed, _failed;
 
@@ -364,7 +364,7 @@ namespace ZeroDay.Engine.Tests
             Run("session is sandboxed: unknown real-world commands do not exist", () =>
             {
                 var s = New();
-                foreach (var cmd in new[] { "bash", "sh", "curl", "rm -rf /", "python3 -c 1", "nc 1.1.1.1 80", "ssh x" })
+                foreach (var cmd in new[] { "bash", "sh", "curl", "rm -rf /", "perl -e 1", "pip install x", "node -e 1", "nc 1.1.1.1 80", "ssh x" })
                     Eq(127, s.Execute(cmd).ExitCode, cmd);
             });
 
@@ -1508,6 +1508,8 @@ namespace ZeroDay.Engine.Tests
                 var next = Parse(Verify(ServerRequest("start-attempt", p1, null, "M02")));
                 Check((bool)next["ok"] && (int)Convert.ToInt64(next["attemptId"]) == 2, "after passing M01 the next attempt is 2 and M02 is open");
             });
+
+            RunTrainingTests();
 
             Console.WriteLine("\n" + _passed + " passed, " + _failed + " failed");
             return _failed == 0 ? 0 : 1;

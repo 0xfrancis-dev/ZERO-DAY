@@ -55,8 +55,19 @@ namespace ZeroDay.Engine.Core
     {
         private readonly Dictionary<string, ICommand> _map = new Dictionary<string, ICommand>(StringComparer.Ordinal);
 
+        private readonly HashSet<string> _caseInsensitive = new HashSet<string>(StringComparer.Ordinal);
+
         public void Register(ICommand command) { _map[command.Name] = command; }
-        public bool TryGet(string name, out ICommand command) { return _map.TryGetValue(name, out command); }
+
+        /// <summary>Registers a command that may be typed in any letter case (PowerShell cmdlets). Its stored name must be lower case.</summary>
+        public void RegisterCaseInsensitive(ICommand command) { _map[command.Name] = command; _caseInsensitive.Add(command.Name); }
+
+        public bool TryGet(string name, out ICommand command)
+        {
+            if (_map.TryGetValue(name, out command)) return true;
+            string lower = name.ToLowerInvariant();
+            return _caseInsensitive.Contains(lower) && _map.TryGetValue(lower, out command);
+        }
         public IEnumerable<ICommand> All { get { return _map.Values.OrderBy(c => c.Name, StringComparer.Ordinal); } }
         public IEnumerable<string> Names { get { return All.Select(c => c.Name); } }
     }

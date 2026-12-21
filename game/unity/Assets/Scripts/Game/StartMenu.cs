@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 using ZeroDay.Engine.Campaign;
 using ZeroDay.Engine.Core;
 using ZeroDay.Engine.Persistence;
+using ZeroDay.Engine.Training;
 
 namespace ZeroDay.Game
 {
@@ -115,6 +116,21 @@ namespace ZeroDay.Game
                 GUI.enabled = true;
             }
             GUILayout.Label("<size=11>Starting an assignment replaces the current autosave. Replaying a passed mission is practice only: no pay.</size>");
+
+            GUILayout.Space(8f);
+            GUILayout.Label("Training Lab (practice, no pay or rank)   " + session.Lab.Count + "/" + session.Lab.Total + " done");
+            foreach (var lesson in LabCurriculum.All)
+            {
+                GUI.enabled = !session.Busy;
+                string label = (session.Lab.IsDone(lesson.Id) ? "[done] " : "") + lesson.Title;
+                if (GUILayout.Button(label, GUILayout.Height(24f)))
+                {
+                    string err;
+                    if (session.StartLab(lesson.Id, _difficulty == 0 ? Difficulty.Beginner : Difficulty.Advanced, out err)) { _message = ""; Hide(); } else _message = err;
+                }
+                GUI.enabled = true;
+            }
+            GUILayout.Label("<size=11>Lessons are a fictional sandbox. Official Academy courses and certificates are on the ZERO//DAY website.</size>");
 
             GUILayout.Space(8f);
             GUILayout.Label("Settings");

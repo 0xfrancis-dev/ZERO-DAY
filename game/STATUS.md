@@ -1,32 +1,41 @@
 # Game status (Agent 3)
-Basis: audit of `zeroday-engine.zip` (found on `main` as `zeroday-engine.zip`, not `zeroday-engine(5).zip`) on 20 Dec 2026, plus code inspection.
-**Nothing below was compiled or run in this session**: the audit environment has no .NET SDK or Unity and cannot download them. "Present" means code exists, not that it passes.
+Last updated: 21 Dec 2026. Environment used: Linux container with **.NET SDK 8.0.134**. **Unity is NOT available here**, so no Unity compile, scene test or player build has been run.
 
-## Done this milestone (verified by actually running it)
-- Imported game-owned archive content into `/game` unchanged (byte-for-byte diff against the archive: identical).
-- Canonical engine (`src/ZeroDay.Engine`) and Unity copy were **identical** at import (checked with `diff -r`).
-- Replaced destructive sync scripts with non-destructive ones + drift checkers (`sync-unity.sh/.bat`, `check-sync.sh/.ps1`). Shell versions exercised: clean=exit 0, deliberate drift=exit 1, resync=exit 0. The `.bat`/`.ps1` versions were **not** run (no Windows/PowerShell here).
+## Verified by running (commands in README)
+| Check | Result |
+|---|---|
+| `tests/ZeroDay.Engine.Tests` (`dotnet run`) | **98 passed, 0 failed** (86 original + 12 new) |
+| `tools/UnityApiStubCheck` (`dotnet build`) compiles every Unity script against API stubs | 0 errors, 0 warnings. This checks C# syntax and engine API use only, **not** real Unity behaviour |
+| `backend/verifier/ZeroDay.Verifier` build | 0 errors, 0 warnings |
+| `tools/ZeroDay.Console` build | 0 errors, 0 warnings |
+| `sh tools/check-sync.sh` | OK: Unity engine copy identical to `src/ZeroDay.Engine` |
 
-## Present in code, unverified
-- Engine: parser (quotes, pipes, redirection, globbing), simulated filesystem + permissions, history/tab completion, Beginner/Advanced modes, six missions (M01–M06), scoring/evidence, dialogue + story state + endings, career ladder/promotion, versioned checksummed saves with `.bak` fallback, `ServerAuthority` transcript replay. ~6,100 lines.
-- Unity shell (~1,190 lines): first-person controller, interactables, NPC dialogue UI (Maya, Elias, Director Shaw), workstation terminal UI, start menu, settings, `GameSession`, `BackendClient`, scene builder.
-- Tests: archive reports 86 engine tests; **not rerun**.
+## Added this milestone (all covered by tests unless noted)
+- **Sandboxed Python** (`Core/MiniPython*.cs`, `python`/`python3` commands): own interpreter, no imports, no network, no processes, read-only access to simulated files only, with step/output/recursion/memory caps. Tests cover language features, error messages with line numbers, and 15+ escape/abuse attempts.
+- **Simulated PowerShell** (`Commands/PowerShellCommands.cs`): Get-ChildItem, Get-Content, Select-String, Get-Location, Set-Location, Measure-Object, Select-Object, Where-Object, Get-FileHash, Test-Path, Write-Output plus aliases; case-insensitive; same permissions and evidence tracking as Linux commands. Unix commands stay case-sensitive.
+- **Training Lab** (`Training/TrainingLab.cs`): 9 guided lessons across Linux (3), PowerShell (2), Networking (1), Python (3) with intro, hint and teaching note on every step. Every lesson has a test that plays the real solution. Isolated from the campaign (still exactly 6 missions, no pay/rank effects, not server-submitted). Local practice progress only.
+- **Teaching notices**: objectives can print an explanation when completed (`Objective.Teach`).
+- **Secure token storage** (`Persistence/TokenVault.cs`): AES-256-CBC + HMAC-SHA256, PBKDF2 key from device id; replaces plaintext PlayerPrefs, and old PlayerPrefs tokens are deleted on start. Tampering/wrong-machine/garbage tested. Limit: same-user malware on the same PC is out of scope; tokens are revocable by logout.
+- **Unity**: `GameSession.StartLab`, Lab list in the start menu with progress; lab sessions never overwrite the campaign autosave. (Compile-checked against stubs only.)
+- Sync scripts now include `Training/`; `help` listing alignment fixed.
+
+## Present in code, still unverified in Unity
+First-person controller, interaction, NPC dialogue UI (Maya, Elias, Director Shaw), workstation terminal UI, start menu, settings, scene builder, `BackendClient`. These were inherited and only compile-checked against stubs.
 
 ## Partial
-- Backend integration (archive endpoints: login, `me`, `game/career`, `game/attempts`, submit, promote). Offline mode exists with provisional promotions. Not tested against a live Laravel.
-- Unity project: scripts only; no scenes, ProjectSettings or package manifest committed.
-- Characters: Daniel Carter and GHOST appear in missions/dialogue text; only Maya, Elias and Director Shaw are physical NPCs in the scene builder.
+- Backend integration uses the archive's endpoints (login, me, game/career, attempts, submit, promote). Unconfirmed against Agent 1's published contract and never run against a live Laravel here.
+- Unity project: scripts only (no scenes, ProjectSettings, Packages manifest). The scene is generated by **ZERO-DAY > Build SOC Scene** in the editor.
+- Only Maya, Elias and Shaw are physical NPCs; Daniel and GHOST appear in missions/dialogue text.
 
-## Missing / not evidenced
-- Open-world exploration beyond the single SOC room; audio/art polish; cloud-save sync; account linking for guest progress; token expiry UX beyond clearing on 401; Unity build; performance measurements on 4 GB hardware.
+## Not started / missing
+Open-world areas beyond the SOC room; audio assets and animations; cloud-save endpoint (needs Agent 1 contract); guest-to-account progress linking; Academy deep links; achievements UI; any Unity build or performance measurement on 4 GB hardware.
 
 ## Blocked
-- **Cross-agent**: the shared contract lists route *groups* only; Agent 1 has not published exact endpoints. Archive endpoints are treated as unconfirmed.
-- **Environment**: .NET SDK/Unity unavailable here, so no tests or builds could run.
-- No `PROJECT-STATUS.md` edits made (owner-controlled).
+- Unity Editor is not available in this environment: cannot create scenes/prefabs, run PlayMode tests or produce a build here.
+- Agent 1 has not published exact endpoint schemas (contract lists route groups only).
 
-## Next milestones (proposed, no design/story change)
-1. On a machine with .NET 8: run tests, console, verifier; record results here.
-2. Build a real Unity project from the scripts; commit `ProjectSettings` + `Packages/manifest.json` + scene; record a build.
-3. Align `BackendClient`/`GameSession` to Agent 1's published endpoints; add timeout/retry/expiry UI states.
-4. Cloud-save metadata once a contract endpoint exists.
+## Next milestones
+1. On a machine with Unity 2021.3 LTS: create the project, add scripts, build the SOC scene, fix any compile errors, commit `ProjectSettings` + `Packages/manifest.json` + scene, record a real build.
+2. Show lab progress and objective teach notes in the side panel; add lessons for evidence/report writing.
+3. Align BackendClient with Agent 1's published API; add retry/backoff UI; cloud saves.
+4. More areas, NPCs (Daniel, GHOST), audio, achievements.

@@ -26,6 +26,8 @@ namespace ZeroDay.Engine.Commands
             NetworkCommands.Register(r);
             InsiderCommands.Register(r);
             GhostCommands.Register(r);
+            PythonCommands.Register(r);
+            PowerShellCommands.Register(r);
             return r;
         }
 
@@ -170,7 +172,7 @@ namespace ZeroDay.Engine.Commands
             {
                 o.AppendLine();
                 o.AppendLine(group.Key + ":");
-                foreach (var cmd in group) o.AppendLine("  " + cmd.Name.PadRight(10) + cmd.Summary);
+                foreach (var cmd in group) o.AppendLine("  " + cmd.Name.PadRight(Math.Max(10, group.Max(x => x.Name.Length) + 2)) + cmd.Summary);
             }
             if (s.Mode == Difficulty.Beginner)
             {

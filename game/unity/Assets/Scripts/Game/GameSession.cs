@@ -7,6 +7,7 @@ using UnityEngine;
 using ZeroDay.Engine.Campaign;
 using ZeroDay.Engine.Core;
 using ZeroDay.Engine.Persistence;
+using ZeroDay.Engine.Training;
 using ZeroDay.Engine.Presentation;
 using ZeroDay.Engine.Server;
 
@@ -23,7 +24,7 @@ namespace ZeroDay.Game
     public class GameSession : MonoBehaviour
     {
         public const string Slot = "autosave";
-        private const string PrefToken = "zd.token", PrefUrl = "zd.url", PrefPending = "zd.pendingAttempt";
+        private const string LegacyPrefToken = "zd.token", PrefUrl = "zd.url", PrefPending = "zd.pendingAttempt";
         public static GameSession Instance { get; private set; }
 
         public TerminalViewModel Terminal { get; private set; }
@@ -37,6 +38,13 @@ namespace ZeroDay.Game
         public string AccountName { get; private set; } = "";
 
         private FileSaveStore _store;
+        private TokenVault _vault;
+        private const string LabSlot = "lab-progress";
+
+        /// <summary>Practice record of finished Training Lab lessons. Local only; it never affects pay, rank or certificates.</summary>
+        public LabProgress Lab { get; private set; } = new LabProgress();
+        /// <summary>True while a Training Lab lesson (not a campaign mission) is running.</summary>
+        public bool InLab { get; private set; }
         private int _serverAttemptId;      // the server's id for the attempt being played
         private bool _submitting;
 
@@ -56,8 +64,13 @@ namespace ZeroDay.Game
             Campaign = new CampaignManager(profile ?? new CampaignProfile(), Qualifications);
             Campaign.PromotionRequested += OnPromotionRequested;
 
+            try { if (_store.Exists(LabSlot)) Lab = LabProgress.FromJson(_store.Read(LabSlot)); }
+            catch (IOException e) { Debug.LogWarning("Lab progress could not be read: " + e.Message); }
             Backend.BaseUrl = PlayerPrefs.GetString(PrefUrl, "");
-            Backend.Token = PlayerPrefs.GetString(PrefToken, "");
+            // The token lives in an encrypted file tied to this machine, never in PlayerPrefs. Any token left by an older build is deleted.
+            _vault = new TokenVault(Path.Combine(Application.persistentDataPath, "secure", "account.bin"), SystemInfo.deviceUniqueIdentifier + "|zeroday-ghost-protocol");
+            PlayerPrefs.DeleteKey(LegacyPrefToken);
+            Backend.Token = _vault.Load() ?? "";
             _serverAttemptId = PlayerPrefs.GetInt(PrefPending, 0);
             if (Online) StartCoroutine(RefreshAccount());
         }
@@ -94,10 +107,28 @@ namespace ZeroDay.Game
             StartCoroutine(NewGameOnline(missionId, difficulty, done));
         }
 
+        /// <summary>Starts a Training Lab lesson. Always local and offline-safe: it is a sandbox, not a campaign attempt, and nothing is sent to the server.</summary>
+        public bool StartLab(string lessonId, Difficulty difficulty, out string error)
+        {
+            error = null;
+            var session = LabSessions.Start(lessonId, difficulty);
+            if (session == null) { error = "Unknown lesson."; return false; }
+            Save();                                   // keep the current campaign autosave safe before swapping the terminal
+            _serverAttemptId = 0; PlayerPrefs.DeleteKey(PrefPending);
+            InLab = true;
+            CurrentDifficulty = difficulty;
+            var vm = new TerminalViewModel(session);
+            vm.AddSystemLine("TRAINING LAB (simulation): " + LabCurriculum.Find(lessonId).Title);
+            vm.AddSystemLine("Nothing here affects your career, and nothing runs on your computer. Type 'objectives' or 'hint'.");
+            Attach(vm);
+            return true;
+        }
+
         private bool StartLocal(string missionId, Difficulty difficulty, out string error)
         {
             var session = Campaign.StartMission(missionId, difficulty, out error);
             if (session == null) return false;
+            InLab = false;
             CurrentDifficulty = difficulty;
             Attach(new TerminalViewModel(session));
             Save();
@@ -128,6 +159,7 @@ namespace ZeroDay.Game
         {
             var session = SaveGame.LoadFromStore(_store, Slot, out error);
             if (session == null) return false;
+            InLab = false;
             CurrentDifficulty = session.Mode;
             Campaign.Attach(session);
             var vm = new TerminalViewModel(session);
@@ -158,13 +190,40 @@ namespace ZeroDay.Game
             Terminal.CommandExecuted += OnCommand;
         }
 
-        private void OnCommand() { Save(); TrySubmit(); }
+        private void OnCommand()
+        {
+            if (InLab)
+            {
+                if (Terminal != null && LabSessions.IsComplete(Terminal.Session) && Terminal.Session.State.Mission is LabMission)
+                {
+                    var lesson = ((LabMission)Terminal.Session.State.Mission).Lesson;
+                    if (!Lab.IsDone(lesson.Id))
+                    {
+                        Lab.MarkDone(lesson.Id);
+                        SaveLab();
+                        var next = Lab.Next();
+                        Terminal.AddSystemLine("");
+                        Terminal.AddSystemLine("LESSON COMPLETE: " + lesson.Title + "  (" + Lab.Count + "/" + Lab.Total + " lessons)");
+                        Terminal.AddSystemLine(next != null ? "Next up: " + next.Title + ". Press Esc and pick it from the menu." : "You have finished the whole Training Lab. Outstanding.");
+                    }
+                }
+                return;
+            }
+            Save(); TrySubmit();
+        }
+
+        private void SaveLab()
+        {
+            try { _store.Write(LabSlot, Lab.ToJson()); }
+            catch (IOException e) { Debug.LogWarning("Lab progress could not be saved: " + e.Message); }
+            catch (UnauthorizedAccessException e) { Debug.LogWarning("Lab progress could not be saved: " + e.Message); }
+        }
 
         public void Save()
         {
             try
             {
-                if (Terminal != null) SaveGame.SaveToStore(_store, Slot, Terminal.Session);
+                if (Terminal != null && !InLab) SaveGame.SaveToStore(_store, Slot, Terminal.Session);
                 CampaignSave.SaveToStore(_store, Campaign.Profile);
             }
             catch (IOException e) { Debug.LogWarning("Autosave failed: " + e.Message); }
@@ -252,7 +311,7 @@ namespace ZeroDay.Game
 
             Backend.Token = Convert.ToString(r.Body["token"]);
             PlayerPrefs.SetString(PrefUrl, url);
-            PlayerPrefs.SetString(PrefToken, Backend.Token);   // note: PlayerPrefs is not encrypted; the token is revocable on the server
+            if (!_vault.Save(Backend.Token)) Debug.LogWarning("Could not store the sign-in token securely; you will need to sign in again next time.");
             yield return RefreshAccount();
             Busy = false;
             done(true, "");
@@ -265,7 +324,7 @@ namespace ZeroDay.Game
             yield return Backend.Send("GET", "me", null, x => me = x);
             if (!me.Ok)
             {
-                if (me.Status == 401) { Backend.Token = ""; PlayerPrefs.DeleteKey(PrefToken); }
+                if (me.Status == 401) { Backend.Token = ""; _vault.Clear(); }
                 yield break;
             }
             var user = (Dictionary<string, object>)me.Body["user"];
@@ -289,7 +348,7 @@ namespace ZeroDay.Game
             if (Online) StartCoroutine(Backend.Send("POST", "auth/logout", new Dictionary<string, object>(), x => { }));
             Backend.Token = "";
             AccountName = "";
-            PlayerPrefs.DeleteKey(PrefToken);
+            _vault.Clear();
             Campaign.Qualifications = Qualifications;
             Campaign.RemotePromotion = false;
         }

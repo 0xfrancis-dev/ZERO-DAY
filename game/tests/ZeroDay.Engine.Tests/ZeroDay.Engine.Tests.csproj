@@ -11,6 +11,6 @@
   <ItemGroup>
     <!-- Engine sources are compiled directly so the tests need no NuGet packages (low-RAM / offline friendly). -->
     <Compile Include="..\..\src\ZeroDay.Engine\**\*.cs" Exclude="..\..\src\ZeroDay.Engine\obj\**;..\..\src\ZeroDay.Engine\bin\**" />
-    <Compile Include="Program.cs" />
+    <Compile Include="*.cs" />
   </ItemGroup>
 </Project>

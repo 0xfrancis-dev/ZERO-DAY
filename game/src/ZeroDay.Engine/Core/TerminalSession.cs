@@ -121,6 +121,7 @@ namespace ZeroDay.Engine.Core
         private string LookupEnv(string name)
         {
             if (name == "?") return LastExitCode.ToString();
+            if (name == "_") return "$_"; // PowerShell's current-item variable stays literal for Where-Object
             string v; return Env.TryGetValue(name, out v) ? v : "";
         }
 
@@ -190,7 +191,7 @@ namespace ZeroDay.Engine.Core
                     err.AppendLine(name + ": command not found");
                     if (Mode == Difficulty.Beginner)
                     {
-                        string guess = TextUtil.ClosestMatch(name, Registry.Names, 2);
+                        string guess = TextUtil.ClosestMatch(name, Registry.Names, 2) ?? TextUtil.ClosestMatch(name.ToLowerInvariant(), Registry.Names, 2);
                         if (guess != null) err.AppendLine("Did you mean '" + guess + "'?");
                     }
                     last = new CommandResult { ExitCode = 127 };
@@ -228,7 +229,13 @@ namespace ZeroDay.Engine.Core
 
             final.Stderr = err.ToString().TrimEnd('\n', '\r');
             LastExitCode = final.ExitCode;
+            State.LastCommand = line; State.LastExit = final.ExitCode; State.LastOutput = final.Stdout + (final.Stderr.Length > 0 ? "\n" + final.Stderr : "");
             State.EvaluateObjectives();
+            if (State.Notices.Count > 0)
+            {
+                final.Stdout = (final.Stdout.Length > 0 ? final.Stdout + "\n\n" : "") + string.Join("\n", State.Notices);
+                State.Notices.Clear();
+            }
             return final;
         }
 

@@ -27,8 +27,11 @@ No token = offline: everything local, promotions marked **provisional**, never p
 1. Publish exact schemas, status codes and the native-client token mechanism (archive assumes Sanctum personal access tokens).
 2. Decide whether `me` and `verify/{id}` belong in `/auth`/`/profile`/`/certificates` groups.
 3. Cloud-save endpoint under `/game` (contract lists `game_saves` but no route).
-4. Token storage: PlayerPrefs is unencrypted (token is revocable). Owner to decide if OS credential storage is required.
+4. Token storage: now an encrypted per-machine file (`TokenVault`, AES-256 + HMAC); never PlayerPrefs. Windows Credential Manager/DPAPI could be added later if the owner wants OS-level storage.
 5. Agent 1 must keep `backend/verifier` buildable; it compiles `game/src/ZeroDay.Engine`, which is Agent 3's canonical source. Laravel files in the archive were **not** imported into `/game` (Agent 1's area).
+
+## Training Lab
+Lab lessons are local practice (not Academy, not certificates, not career). Official Academy courses and certificates stay in Laravel. If Agent 1 wants lab completion shown on the website, a documented endpoint is needed; none is assumed.
 
 ## Unity / test info
 Unity target 2021.3.45f2 (not confirmed by a ProjectVersion.txt). No Unity build or test run yet; see `STATUS.md`.

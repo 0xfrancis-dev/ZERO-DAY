@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 src=src/ZeroDay.Engine
 dest=unity/Assets/Scripts/Engine
 mkdir -p "$dest"
-for d in Core Commands Missions Narrative Campaign Server Persistence Presentation; do
+for d in Core Commands Missions Narrative Campaign Server Persistence Presentation Training; do
   mkdir -p "$dest/$d"
   cp -r "$src/$d/." "$dest/$d/"
 done
