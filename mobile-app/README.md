@@ -77,7 +77,12 @@ Behaviours that matter:
 
 ## Testing on a phone
 
-See `TEST-CHECKLIST.md` (dev server and throwaway account only). The sign-in and Profile screens have a **Test server connection** button.
+iPhone: follow `IPHONE-DEV-GUIDE.md` (Expo Go from Windows, no Mac needed). Android: `TEST-CHECKLIST.md` section A. Test cases: `TEST-CHECKLIST.md` (dev server and throwaway account only). The sign-in and Profile screens have a **Test server connection** button.
+
+## Contract documents (proposals only, shared contracts untouched)
+
+- `RECONCILIATION-TABLE.md`: the 8 mismatches between the shared contracts and the archive's real routes, with a recommended authoritative route and the impact on each agent.
+- `PROPOSED-CONTRACT-ADDITIONS.md`: proposed lessons, progress, achievements, portfolio, notifications and idempotency endpoints. Not approved, not implemented.
 
 ## Not available yet
 

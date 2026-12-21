@@ -5,6 +5,8 @@ Run one heavy process at a time (Laravel or Expo, not Unity and a build at once)
 
 ## A. How to get the app on the phone
 
+**iPhone:** use `IPHONE-DEV-GUIDE.md` (Expo Go; the APK path below is Android only).
+
 **Path 1 (recommended): Expo Go dev server.** No build needed.
 ```powershell
 cd mobile-app

@@ -11,6 +11,8 @@ migrations, services, `API.md`). It contains **no mobile code**. Reused: the end
 
 ## Contract conflict (needs owner decision)
 
+See `RECONCILIATION-TABLE.md` for the full table (existing contract route, archive route, recommended authoritative route, impact on Agents 1 and 3). Summary below.
+
 `shared/API_CONTRACT.md` lists no endpoints. `shared/SHARED-CONTRACT.md` lists route *groups* (`/api/v1/profile`, `/api/v1/courses`, ...) that
 do not match the archive's actual routes (`/api/v1/me`, `/api/v1/academy/courses`, ...). The mobile app follows the **archive routes** because they are the only
 concrete, implemented definition. If Agent 1 publishes different paths, only `src/api/services.ts` (`endpoints`) and `src/api/types.ts` change.

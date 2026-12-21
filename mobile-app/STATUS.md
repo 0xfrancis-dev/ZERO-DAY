@@ -1,63 +1,78 @@
 # Mobile status (Agent 2)
 
-Date: 20 December 2026. Branch `mobile-app`.
+Last updated: 21 December 2026. Branch `mobile-app` (only branch/folder touched: `/mobile-app`).
 
-## Verified (commands actually run)
+## 1. Verification evidence
 
-| Check | Command | Result |
+### Verified by Agent 2 (commands actually run in the build sandbox)
+
+| Check | How | Result |
 |---|---|---|
-| Unit tests | `tsx --test tests/*.test.ts` (tsx 4.23.12, Node v22.23.5) | see latest result below |
-| Type check of logic layer | `tsc` 6.0.3 over `src/api/services.ts`, `src/logic/*`, `src/storage/cache.ts` (strict, noUncheckedIndexedAccess) | no errors |
+| Unit tests | `tsx --test tests/*.test.ts` (tsx 4.23.12, Node 22) | **31 tests, 31 pass, 0 fail** |
+| Strict type check: tests + `src/api`, `src/logic`, `src/storage/cache.ts` | `tsc` 6.0.3 with real `@types/node` 22.20.8 / `@types/react` 19.3.4 | **no errors** |
+| `app.config.js` logic | 3 unit tests (`tests/buildconfig.test.ts`) | no cleartext plugin by default; added only when `ZD_ALLOW_CLEARTEXT=1`; input config not mutated |
+| `eas.json` / `app.json` content | unit tests | only the `test` profile allows cleartext; `preview`/`production` use `https://`; referenced asset files exist; no secret-like strings |
+| Cleartext option name | downloaded the `expo-build-properties@58.0.12` tarball and read its type definitions | `android.usesCleartextTraffic?: boolean` exists, and `app.plugin.js` is present, so the option name in `app.config.js` is correct |
+| JSON validity | parsed `package.json`, `app.json`, `eas.json` | valid |
 
-## Latest result
+### NOT verified by Agent 2 (cannot be done in the sandbox)
 
-See the bottom line of this section after each run: `tsx --test tests/*.test.ts` = 25 tests, 25 pass, 0 fail; `tsc` strict over logic layer (incl. connection.ts) = no errors. UI (.tsx) still compiled only by the owner in Expo, not by Agent 2.
+Package installs are disabled here, so the React Native / Expo dependency tree was never installed.
 
-## Reported by owner
+| Item | State |
+|---|---|
+| Full-project `tsc --noEmit` (`npm run typecheck`) | **Not run.** All `.tsx` screens and `src/auth`, `src/hooks`, `src/storage/native.ts`, `src/components/*` have never been compiled by Agent 2 |
+| `ConnectionCheck.tsx` and its use on the sign-in and Profile screens | **Untested.** Its logic (`src/logic/connection.ts`) is unit-tested and type-checked; the React Native component is not compiled or run |
+| Tab icons (`@expo/vector-icons`) and `ErrorBoundary` in `app/_layout.tsx` | **Untested** (added after the owner's first run) |
+| `app.config.js` + `expo-build-properties` inside a real Expo/EAS build | **Untested.** Only the config logic and option name are verified |
+| EAS `test` / `preview` / `production` builds | **Not run** (needs an Expo account and network) |
+| Any run in Expo Go, on Android or iPhone, and any live call to Laravel | **Not done by Agent 2** |
+| Dependency versions in `package.json` | Registry "latest" tags; never resolved together. Run `npx expo install --fix` after `npm install` |
+| `IPHONE-DEV-GUIDE.md` steps | Written from known Expo/Windows/iOS behaviour; never run on an iPhone |
 
-- After the first milestone the owner reported the app compiled and ran (Expo). Not independently reproduced here; no device-test notes were supplied.
+### Reported by owner
+- After milestone 1 the owner reported the app compiled and ran in Expo. Not independently reproduced. No device results for the later additions (icons, error boundary, connection check, build config) have been reported yet.
 
-## NOT verified
+## 2. Completed (code written; see section 1 for what is verified)
 
-- `npm install`, `expo start`, the full-project `tsc --noEmit`, and any run in Expo Go or on a device. The build sandbox has package installs disabled, so React Native / Expo dependencies were never installed. All `.tsx` screens and `src/auth`, `src/hooks`, `src/storage/native.ts` are therefore **unchecked by a compiler and untested on a device**.
-- Dependency versions in `package.json` are the registry's latest tags at time of writing (Expo 58.1.4 line). They have not been resolved together. Run `npx expo install --fix` after `npm install`.
-- No live call was made to a Laravel server. Request/response shapes come from the archive's `API.md`, routes and controllers.
-
-## Complete (code written)
-
-- Connection diagnostic (sign-in and Profile screens) for device testing; unit-tested.
-- `TEST-CHECKLIST.md` (27 cases), `app.config.js` + `eas.json` `test` profile (cleartext HTTP allowed only there). The EAS test APK has NOT been built by Agent 2 (no Expo account/network here).
-
-- Typed API client with timeout, GET retry, 401 handling; typed endpoint services and models.
-- Sign in, account creation with server-matching password rules, SecureStore session, session restore, sign out.
-- Academy catalogue, course detail, assessment player (single, multi, true/false, short), result screen.
-- Certificates list, share verification link, public verification screen.
+- Typed API client (timeout, GET-only retry, 401 handling), endpoint services and models.
+- Sign in, create account (server-matching password rules), SecureStore session, session restore, sign out (clears token and cache).
+- Academy catalogue, course detail, assessment player (single, multi, true/false, short) and result screen. Server scores everything.
+- Certificates list, share verification link, public verification screen (works signed out).
 - Career view and promotion-review request (server decides).
-- Profile, offline cache with stale banner, loading/empty/error states.
+- Profile, offline read cache with a stale-data banner, loading / empty / error states, router `ErrorBoundary`.
+- Placeholder icon, adaptive icon, splash; Ionicons tab bar.
+- Server connection diagnostic (sign-in and Profile screens).
+- Documentation: `README.md`, `INTEGRATION-HANDOVER.md`, `TEST-CHECKLIST.md` (27 cases), `IPHONE-DEV-GUIDE.md`, `RECONCILIATION-TABLE.md`, `PROPOSED-CONTRACT-ADDITIONS.md`.
 
-## Partial
+## 3. Partial
 
-- Career `summary` and `career` text are rendered generically because their shape is not in the shared contract.
-- Dashboard shows certificate count and career summary only.
+- Career `summary` and `career` text render generically because their shape is not documented in the shared contract.
+- Dashboard shows certificate count and career summary only (no learning progress).
+- Course detail shows description, skills and assessments; it says lessons are not available yet.
+- Brand assets are generated placeholders, not final art.
+- Test builds: `eas.json` has `test` (Android APK, cleartext HTTP allowed), `preview` and `production` (https only), each with a **placeholder API URL** that must be edited. No iPhone installable build exists or can be made without an Apple Developer account; iPhone testing uses Expo Go.
 
-## Missing / blocked on backend (not faked)
+## 4. Blocked on backend / owner decisions (not faked, not implemented)
 
 | Feature | Blocker |
 |---|---|
-| Lessons and lesson progress | No lesson or progress endpoint in the audited API (course has title, description, skills, assessments only) |
-| Course progress percentage / enrolment | Same |
-| Achievements | No endpoint |
-| Portfolio | No endpoint |
-| Notifications, community | No endpoint |
-| Profile editing, password reset, email verification, social sign-in | No endpoint |
+| Lessons, lesson progress, course progress %, enrolment | No endpoint. Proposed as A1-A4 in `PROPOSED-CONTRACT-ADDITIONS.md`; **awaiting owner approval** |
+| Offline lesson reading and queued sync | Needs the lesson endpoints and the `Idempotency-Key` convention (proposed, not approved) |
+| Achievements | No endpoint. Proposed `GET /game/achievements`; awaiting approval |
+| Portfolio | No endpoint. Proposed; awaiting approval |
+| Notifications | No endpoint. Proposed; awaiting approval. Push notifications not proposed |
+| Structured career screen | `summary` shape undocumented |
+| Profile editing, password reset, email verification, social sign-in, community | No endpoint |
 | Certificate PDF/QR | Backend marks as unfinished |
 | Per-question assessment feedback | Server deliberately withholds it |
-| Offline lesson reading and queued sync | Needs lesson endpoints and an idempotency contract |
+| Runnable development API | Archive has only partial Laravel files; a runnable server must come from Agent 1 (`/website`). Not verified to exist |
+| Route-name reconciliation | `RECONCILIATION-TABLE.md` awaits owner decision. Shared contracts untouched |
 
-## Other gaps
+## 5. Other gaps
+- No screen-reader / TalkBack / VoiceOver audit; no tests for React Native screens.
+- Missing `package-lock.json` (generate with the first `npm install` and commit it).
 
-- App icon, adaptive icon and splash are simple generated placeholders (`assets/`), not final brand art.
-- `eas.json` has `preview` (APK) and `production` profiles with a placeholder API URL; no EAS build has been run.
-- Tab icons use Ionicons; error boundary added.
-- No accessibility audit with a screen reader; no tests for screens.
-- Contract proposals for the blocked features are in `PROPOSED-CONTRACT-ADDITIONS.md` (full review against both shared contracts; awaiting owner approval; nothing published or implemented).
+## 6. Rules followed
+- All changes on `mobile-app`, inside `/mobile-app`. No change to `main`, `website`, `game` or `/shared`.
+- No endpoint beyond the documented ones is called by the app.
