@@ -8,6 +8,8 @@ namespace ZeroDay.Game
     {
         public string npcId = "maya";
         public DialogueUI dialogueUI;
+        /// <summary>False for fixtures such as GHOST's wall screen, which must not turn towards the player.</summary>
+        public bool faceOnInteract = true;
 
         private FirstPersonController _player;
 
@@ -30,7 +32,7 @@ namespace ZeroDay.Game
 
             _player = player;
             player.SetInputLocked(true);
-            FaceTowards(player.transform.position);
+            if (faceOnInteract) FaceTowards(player.transform.position);
 
             var runner = new DialogueRunner(graph, new DialogueContext { Sim = sim, NpcId = npcId });
             dialogueUI.Closed += OnClosed;

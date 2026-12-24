@@ -20,6 +20,8 @@ namespace ZeroDay.Engine.Narrative
         public static DialogueGraph Create(string npcId, SimulationState sim)
         {
             if (!Characters.IsKnown(npcId)) return null;
+            if (npcId == "daniel") return BuildDaniel(sim.Mission);
+            if (npcId == "ghost") return BuildGhost(sim.Mission);
             return npcId == sim.Mission.LeadNpc ? BuildLead(npcId, sim.Mission) : BuildSupport(npcId, sim.Mission);
         }
 
@@ -237,6 +239,48 @@ namespace ZeroDay.Engine.Narrative
                 case "M06": return "Should we tell the partners the truth?";
                 default: return "Should I wipe the infected machines now?";
             }
+        }
+
+        /// <summary>Daniel Carter, Systems Administrator. Colour and cooperation only: no trust changes, no story flags, so grading and endings are untouched.</summary>
+        private static DialogueGraph BuildDaniel(MissionDefinition m)
+        {
+            string line;
+            switch (m.Id)
+            {
+                case "M01": line = "That's my account they're talking about. I wasn't in the building at 3 a.m. The badge records will show it. Whatever you need from me, ask."; break;
+                case "M05": line = "I know my credentials show up in these logs, {player}. I'll cooperate with anything you need. Let the records speak."; break;
+                default: line = "Hi {player}. If a server misbehaves, I'm the one who gets the call at midnight. Anything I can pull for you?"; break;
+            }
+            return new GraphBuilder("daniel", "start")
+                .Node("start")
+                    .Say(line)
+                    .Choice("What does a systems administrator do here?", "role")
+                    .Choice("Thanks, Daniel.", null)
+                .Node("role")
+                    .Say("I keep the servers, accounts and backups running, so when something breaks everyone looks at me first. It makes you a careful person. Always keep a record of what you changed.")
+                    .Choice("Good advice.", "start")
+                .Build();
+        }
+
+        /// <summary>GHOST only ever speaks through a terminal. Scripted taunts that never reveal who GHOST is: the investigation decides that.</summary>
+        private static DialogueGraph BuildGhost(MissionDefinition m)
+        {
+            string line;
+            switch (m.Id)
+            {
+                case "M06": line = "You are close, {player}. Closer than the others. Does that frighten you, or does it please you?"; break;
+                case "M05": line = "Someone inside opened a door for me. Do you know which one?"; break;
+                default: line = "I see you looking, {player}. I see everything you type. Keep going."; break;
+            }
+            return new GraphBuilder("ghost", "start")
+                .Node("start")
+                    .Say(line)
+                    .Choice("Who are you?", "who")
+                    .Choice("[Disconnect]", null)
+                .Node("who")
+                    .Say("A question every analyst asks. Find the answer yourself, and I will know how good you really are.")
+                    .Choice("[Disconnect]", null)
+                .Build();
         }
 
         private static DialogueGraph BuildSupport(string npc, MissionDefinition m)

@@ -1,41 +1,38 @@
 # Game status (Agent 3)
-Last updated: 21 Dec 2026. Environment used: Linux container with **.NET SDK 8.0.134**. **Unity is NOT available here**, so no Unity compile, scene test or player build has been run.
+Last updated: 24 Dec 2026. Environment: Linux container, **.NET SDK 8.0.134**. **Unity is NOT available here** (not installed, download blocked), so **no Unity compile, scene build, play test or player build has been run.** The game is therefore **not verified as a complete, playable product**.
 
-## Verified by running (commands in README)
+## Verified by running
 | Check | Result |
 |---|---|
-| `tests/ZeroDay.Engine.Tests` (`dotnet run`) | **98 passed, 0 failed** (86 original + 12 new) |
-| `tools/UnityApiStubCheck` (`dotnet build`) compiles every Unity script against API stubs | 0 errors, 0 warnings. This checks C# syntax and engine API use only, **not** real Unity behaviour |
-| `backend/verifier/ZeroDay.Verifier` build | 0 errors, 0 warnings |
-| `tools/ZeroDay.Console` build | 0 errors, 0 warnings |
-| `sh tools/check-sync.sh` | OK: Unity engine copy identical to `src/ZeroDay.Engine` |
+| `tests/ZeroDay.Engine.Tests` (`dotnet run`) | **102 passed, 0 failed** (86 original + 16 new) |
+| `tools/UnityApiStubCheck` (`dotnet build`): all 70 Unity-side scripts vs hand-written API stubs | 0 errors, 0 warnings. Catches typos and wrong engine calls (it found a real missing `using`), but **not** real Unity behaviour or signatures the stubs got wrong |
+| Verifier and console builds | 0 errors, 0 warnings |
+| `sh tools/check-sync.sh` | Unity engine copy identical to `src/ZeroDay.Engine` |
+| `Packages/manifest.json` | valid JSON (package resolution not tested) |
 
-## Added this milestone (all covered by tests unless noted)
-- **Sandboxed Python** (`Core/MiniPython*.cs`, `python`/`python3` commands): own interpreter, no imports, no network, no processes, read-only access to simulated files only, with step/output/recursion/memory caps. Tests cover language features, error messages with line numbers, and 15+ escape/abuse attempts.
-- **Simulated PowerShell** (`Commands/PowerShellCommands.cs`): Get-ChildItem, Get-Content, Select-String, Get-Location, Set-Location, Measure-Object, Select-Object, Where-Object, Get-FileHash, Test-Path, Write-Output plus aliases; case-insensitive; same permissions and evidence tracking as Linux commands. Unix commands stay case-sensitive.
-- **Training Lab** (`Training/TrainingLab.cs`): 9 guided lessons across Linux (3), PowerShell (2), Networking (1), Python (3) with intro, hint and teaching note on every step. Every lesson has a test that plays the real solution. Isolated from the campaign (still exactly 6 missions, no pay/rank effects, not server-submitted). Local practice progress only.
-- **Teaching notices**: objectives can print an explanation when completed (`Objective.Teach`).
-- **Secure token storage** (`Persistence/TokenVault.cs`): AES-256-CBC + HMAC-SHA256, PBKDF2 key from device id; replaces plaintext PlayerPrefs, and old PlayerPrefs tokens are deleted on start. Tampering/wrong-machine/garbage tested. Limit: same-user malware on the same PC is out of scope; tokens are revocable by logout.
-- **Unity**: `GameSession.StartLab`, Lab list in the start menu with progress; lab sessions never overwrite the campaign autosave. (Compile-checked against stubs only.)
-- Sync scripts now include `Training/`; `help` listing alignment fixed.
+## Built (code complete, tested where engine logic; Unity parts compile-checked only)
+- Engine: sandboxed Python (`python`), simulated PowerShell (11 cmdlets), Training Lab (9 lessons: Linux 3, PowerShell 2, Networking 1, Python 3; every lesson has a test that plays its real solution), objective teaching notes.
+- Characters: Daniel Carter (Systems Administrator) and GHOST (terminal presence) with dialogue in every mission; no trust/story/grading effects; GHOST never reveals an identity (tested).
+- Achievements: 17 local badges derived from real progress (unofficial; platform owns official ones). Toast + sound on unlock.
+- Cloud save: full client flow and conflict logic (tested: integrity, versions, never overwrites silently). **Disabled** (`GameConfig.CloudSaveApproved=false`) because no server route exists; proposal in `docs/PROPOSED-CLOUD-SAVE-API.md`.
+- Secure token storage (AES-256 + HMAC, per machine); plaintext PlayerPrefs token removed and wiped.
+- Audio: all sounds generated from maths (`ToneSynth`, tested) + ambient hum + UI sounds + volume setting. No audio files.
+- Animation: breathing/sway/turn-to-face NPCs, sliding doors, flickering GHOST screen; "Reduce motion" setting.
+- World (scene builder): SOC, corridor, atrium (reception, Daniel), night plaza with towers/fountain/lamps, server room with racks and GHOST's screen; area-name banners.
+- Backend alignment: routes now follow Agent 1's `ROUTE-MAPPING.md` via `ApiRoutes.cs`; when the server's game service is off (404, its default) the game plays as clearly-labelled local practice.
+- Unity project files: `ProjectSettings/ProjectVersion.txt` (2021.3.45f2), `Packages/manifest.json`, input-backend check, `ZERO-DAY > Build SOC Scene`, `ZERO-DAY > Build Windows Player`, and a command-line build entry point.
+- Start menu scrolls and includes Training Lab, badges, volume, reduce-motion, cloud controls.
 
-## Present in code, still unverified in Unity
-First-person controller, interaction, NPC dialogue UI (Maya, Elias, Director Shaw), workstation terminal UI, start menu, settings, scene builder, `BackendClient`. These were inherited and only compile-checked against stubs.
+## NOT verified / NOT done (be honest)
+- **Never opened in Unity.** Expect some first-open fixes (e.g. an API detail the stubs mis-modelled, missing `ProjectSettings` assets Unity regenerates, scene layout tuning). The scene is generated by code; nobody has looked at it.
+- **No player build exists.** `BuildScript` has never run.
+- Not in the game: a large open world (the world is the SOC + 4 connected areas, primitive geometry, no art assets), real recorded audio/music, character models and skeletal animation, voice, localisation.
+- Daniel and GHOST exist and talk, but are not part of mission objectives or the ending logic (deliberately: no story or grading change without owner approval).
+- Backend: Agent 1 states nothing has run yet and the game routes are off by default; **nothing was tested against a live Laravel**. Cloud save and official achievements have no server routes.
+- No performance measurement on 4 GB hardware. No Unity PlayMode/EditMode tests.
 
-## Partial
-- Backend integration uses the archive's endpoints (login, me, game/career, attempts, submit, promote). Unconfirmed against Agent 1's published contract and never run against a live Laravel here.
-- Unity project: scripts only (no scenes, ProjectSettings, Packages manifest). The scene is generated by **ZERO-DAY > Build SOC Scene** in the editor.
-- Only Maya, Elias and Shaw are physical NPCs; Daniel and GHOST appear in missions/dialogue text.
-
-## Not started / missing
-Open-world areas beyond the SOC room; audio assets and animations; cloud-save endpoint (needs Agent 1 contract); guest-to-account progress linking; Academy deep links; achievements UI; any Unity build or performance measurement on 4 GB hardware.
-
-## Blocked
-- Unity Editor is not available in this environment: cannot create scenes/prefabs, run PlayMode tests or produce a build here.
-- Agent 1 has not published exact endpoint schemas (contract lists route groups only).
-
-## Next milestones
-1. On a machine with Unity 2021.3 LTS: create the project, add scripts, build the SOC scene, fix any compile errors, commit `ProjectSettings` + `Packages/manifest.json` + scene, record a real build.
-2. Show lab progress and objective teach notes in the side panel; add lessons for evidence/report writing.
-3. Align BackendClient with Agent 1's published API; add retry/backoff UI; cloud saves.
-4. More areas, NPCs (Daniel, GHOST), audio, achievements.
+## Next steps (need a machine with Unity 2021.3 LTS)
+1. Open `game/unity` in Unity Hub, fix any compile errors, set Active Input Handling, run **ZERO-DAY > Build SOC Scene**, play through M01 and a lab lesson.
+2. **ZERO-DAY > Build Windows Player**; record the result here.
+3. With Agent 1: enable the game API on a dev server and test login, attempt, submit, promote end to end.
+4. Owner decisions: cloud-save routes, official achievements, art/audio direction.

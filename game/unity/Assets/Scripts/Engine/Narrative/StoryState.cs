@@ -47,7 +47,9 @@ namespace ZeroDay.Engine.Narrative
         {
             { "maya", new Character { Id = "maya", Name = "Maya Okafor", Title = "Senior Security Analyst" } },
             { "elias", new Character { Id = "elias", Name = "Elias Reed", Title = "Incident Response Lead" } },
-            { "shaw", new Character { Id = "shaw", Name = "Director Evelyn Shaw", Title = "NEXUS Director" } }
+            { "shaw", new Character { Id = "shaw", Name = "Director Evelyn Shaw", Title = "NEXUS Director" } },
+            { "daniel", new Character { Id = "daniel", Name = "Daniel Carter", Title = "Systems Administrator" } },
+            { "ghost", new Character { Id = "ghost", Name = "GHOST", Title = "Unknown" } }
         };
 
         public static bool IsKnown(string id) { return id != null && Known.ContainsKey(id); }

@@ -766,7 +766,7 @@ namespace ZeroDay.Engine.Tests
                 Eq(5, st.AddTrust("maya", 99), "upper clamp"); Eq(-5, st.AddTrust("elias", -99), "lower clamp");
                 Eq("+3", StoryState.FormatTrust(3), "format +"); Eq("-2", StoryState.FormatTrust(-2), "format -"); Eq("0", StoryState.FormatTrust(0), "format 0");
                 Check(!st.Has("x"), "flag starts unset"); st.Set("x"); Check(st.Has("x"), "flag");
-                Eq("Maya Okafor", Characters.Get("maya").Name, "known character"); Check(!Characters.IsKnown("ghost"), "unknown");
+                Eq("Maya Okafor", Characters.Get("maya").Name, "known character"); Check(!Characters.IsKnown("nobody"), "unknown");
             });
 
             Run("dialogue builder rejects broken graphs", () =>
@@ -782,7 +782,7 @@ namespace ZeroDay.Engine.Tests
             {
                 Eq("maya", new Mission01UnknownLogin().LeadNpc, "M01 lead"); Eq("elias", new Mission02PerfectEmail().LeadNpc, "M02 lead");
                 Eq("maya", new Mission03SilentExecution().LeadNpc, "M03 lead");
-                Check(Talk("ghost", New()) == null, "unknown npc has no conversation");
+                Check(Talk("nobody", New()) == null, "unknown npc has no conversation");
                 var r = Talk("maya", New());
                 Check(r.Text.StartsWith("Good to see you, Trainee."), "greets the player by name: " + r.Text);
                 Check(r.Text.Contains("Daniel Carter"), "mission-specific opening");

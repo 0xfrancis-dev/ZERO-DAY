@@ -39,11 +39,16 @@ cd tools/ZeroDay.Console && dotnet run -- M01        # play a mission in text mo
 sh tools/check-sync.sh                               # engine/Unity drift check
 ```
 
+## Open it in Unity
+`game/unity` is a Unity project folder (Unity 2021.3.45f2 declared in `ProjectSettings/ProjectVersion.txt`; manifest pins Input System 1.7.0). In Unity Hub choose **Add project from disk** and pick `game/unity`. Set Active Input Handling to the Input System package, then **ZERO-DAY > Build SOC Scene**. This has not yet been opened in Unity by the author (see `STATUS.md`).
+
 ## Build steps
 No Unity build has been produced or verified yet (Unity is not installed in the authoring environment). Planned steps on a Windows PC:
-1. Follow `unity/UNITY-SETUP.md` (Unity 2021.3 LTS, Input System 1.7.x, Windows Mono build support only).
-2. Menu **ZERO-DAY > Build SOC Scene**, then Play.
-3. File > Build Settings > Windows x86_64 > Build. Record the result in `STATUS.md`.
+1. Open `game/unity` (see above; `unity/UNITY-SETUP.md` has the low-memory install notes).
+2. Menu **ZERO-DAY > Build SOC Scene**, then Play to test.
+3. Menu **ZERO-DAY > Build Windows Player** (output `Builds/Windows/ZeroDay.exe`), or from a command line:
+   `Unity.exe -batchmode -nographics -quit -projectPath game/unity -executeMethod ZeroDay.EditorTools.BuildScript.BuildWindows -logFile build.log`
+4. Record the result in `STATUS.md`.
 
 ## Safety
 The terminal never executes host commands and never touches a network. All systems, hosts, logs and hashes are fictional data inside the engine.

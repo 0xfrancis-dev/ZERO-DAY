@@ -19,6 +19,8 @@ namespace ZeroDay.Game
         private int _difficulty;           // 0 = Beginner, 1 = Advanced
         private string _message = "";
         private bool _confirmReset;
+        private bool _showBadges;
+        private Vector2 _scroll;
         private string _url = "", _email = "", _password = "";
         private bool _urlLoaded;
         private readonly Dictionary<string, string> _titles = new Dictionary<string, string>();
@@ -76,6 +78,7 @@ namespace ZeroDay.Game
             var camp = session.Campaign;
             if (!_urlLoaded) { _url = session.Backend.BaseUrl; _urlLoaded = true; }
             GUILayout.BeginArea(new Rect(w / 2f - 250f, 24f, 500f, h - 40f));
+            _scroll = GUILayout.BeginScrollView(_scroll);
             GUILayout.Label("<size=28><b>ZERO//DAY: GHOST PROTOCOL</b></size>");
             GUILayout.Label("LEARN. INVESTIGATE. DEFEND. ADVANCE.");
             GUILayout.Space(6f);
@@ -133,6 +136,16 @@ namespace ZeroDay.Game
             GUILayout.Label("<size=11>Lessons are a fictional sandbox. Official Academy courses and certificates are on the ZERO//DAY website.</size>");
 
             GUILayout.Space(8f);
+            GUILayout.Label("Badges (local, unofficial)");
+            int earnedCount = 0, totalCount = 0;
+            foreach (var b in session.BadgeList()) { totalCount++; if (b.Value) earnedCount++; }
+            GUILayout.Label(earnedCount + " of " + totalCount + " earned");
+            _showBadges = GUILayout.Toggle(_showBadges, "Show all badges");
+            if (_showBadges)
+                foreach (var b in session.BadgeList())
+                    GUILayout.Label((b.Value ? "<color=#FBBF24>[*] " : "<color=#6B7280>[ ] ") + b.Key.Title + " - " + b.Key.Description + "</color>");
+
+            GUILayout.Space(8f);
             GUILayout.Label("Settings");
             GUILayout.BeginHorizontal();
             GUILayout.Label("Mouse sensitivity", GUILayout.Width(150f));
@@ -142,6 +155,12 @@ namespace ZeroDay.Game
             GUILayout.Label("Terminal text size " + SettingsStore.TerminalFontSize, GUILayout.Width(150f));
             SettingsStore.TerminalFontSize = Mathf.RoundToInt(GUILayout.HorizontalSlider(SettingsStore.TerminalFontSize, 12f, 32f));
             GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Volume " + Mathf.RoundToInt(SettingsStore.MasterVolume * 100f) + "%", GUILayout.Width(150f));
+            float vol = GUILayout.HorizontalSlider(SettingsStore.MasterVolume, 0f, 1f);
+            if (vol != SettingsStore.MasterVolume) { SettingsStore.MasterVolume = vol; AudioManager.RefreshVolume(); }
+            GUILayout.EndHorizontal();
+            SettingsStore.ReduceMotion = GUILayout.Toggle(SettingsStore.ReduceMotion, "Reduce motion (no idle animation or screen flicker)");
             SettingsStore.InvertY = GUILayout.Toggle(SettingsStore.InvertY, "Invert vertical look");
             SettingsStore.HeadBob = GUILayout.Toggle(SettingsStore.HeadBob, "Head bob (off by default)");
             if (!session.Online)
@@ -153,6 +172,17 @@ namespace ZeroDay.Game
             {
                 GUILayout.Label("<color=#4ADE80>Signed in as " + (session.AccountName == "" ? "..." : session.AccountName) + ". Scores, pay and promotions are verified by the server.</color>");
                 if (GUILayout.Button("Sign out", GUILayout.Height(24f))) session.Logout();
+                GUI.enabled = !session.Busy;
+                if (GUILayout.Button("Sync cloud save", GUILayout.Height(24f))) session.SyncCloud(msg => _message = msg);
+                if (session.HasCloudConflict)
+                {
+                    GUILayout.Label("<color=#FBBF24>Your PC and the cloud both changed. Pick one; the other is replaced.</color>");
+                    GUILayout.BeginHorizontal();
+                    if (GUILayout.Button("Keep this PC's save", GUILayout.Height(24f))) session.ResolveCloudConflict(true, msg => _message = msg);
+                    if (GUILayout.Button("Use the cloud save", GUILayout.Height(24f))) session.ResolveCloudConflict(false, msg => _message = msg);
+                    GUILayout.EndHorizontal();
+                }
+                GUI.enabled = true;
             }
             else
             {
@@ -186,6 +216,7 @@ namespace ZeroDay.Game
             if (_message != "") GUILayout.Label("<color=#F87171>" + _message + "</color>");
             GUILayout.Space(6f);
             if (GUILayout.Button("Quit", GUILayout.Height(26f))) Application.Quit();
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
     }

@@ -15,7 +15,7 @@ namespace ZeroDay.EditorTools
     /// </summary>
     public static class SocSceneBuilder
     {
-        private const string ScenePath = "Assets/Scenes/SocRoom.unity";
+        internal const string ScenePath = "Assets/Scenes/SocRoom.unity";
 
         [MenuItem("ZERO-DAY/Build SOC Scene")]
         public static void Build()
@@ -23,7 +23,12 @@ namespace ZeroDay.EditorTools
             if (!EditorUtility.DisplayDialog("Build SOC scene",
                 "This creates a new scene at " + ScenePath + " (an existing one is replaced). Continue?", "Build", "Cancel"))
                 return;
+            BuildBatch();
+        }
 
+        /// <summary>Same as the menu command but with no dialog, so it can run from a command line build.</summary>
+        public static void BuildBatch()
+        {
             EnsureFolder("Assets/Scenes");
             EnsureFolder("Assets/Materials");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -46,8 +51,8 @@ namespace ZeroDay.EditorTools
             Box("Ceiling", room, new Vector3(0, 3.3f, 0), new Vector3(14, 0.2f, 12), ceilMat);
             Box("Wall_Back", room, new Vector3(0, 1.6f, 6.1f), new Vector3(14.4f, 3.2f, 0.2f), wallMat);
             Box("Wall_Front", room, new Vector3(0, 1.6f, -6.1f), new Vector3(14.4f, 3.2f, 0.2f), wallMat);
-            Box("Wall_Left", room, new Vector3(-7.1f, 1.6f, 0), new Vector3(0.2f, 3.2f, 12.4f), wallMat);
-            Box("Wall_Right", room, new Vector3(7.1f, 1.6f, 0), new Vector3(0.2f, 3.2f, 12.4f), wallMat);
+            WorldBuilder.WallWithDoor("Wall_Left", room, -7.1f, -6.2f, 6.2f, wallMat, darkMat);
+            WorldBuilder.WallWithDoor("Wall_Right", room, 7.1f, -6.2f, 6.2f, wallMat, darkMat);
             Box("WallDisplay", room, new Vector3(0, 1.9f, 5.95f), new Vector3(6f, 2.2f, 0.05f), screenMat);
 
             // ceiling lights: 4 shadowless point lights
@@ -150,6 +155,8 @@ namespace ZeroDay.EditorTools
 
             BuildNpc(room, "shaw", new Vector3(5.2f, 0f, 4.2f), 215f, Mat("Zd_ShirtShaw", new Color(0.10f, 0.10f, 0.14f), null, 0.2f), Mat("Zd_SkinC", new Color(0.55f, 0.38f, 0.28f), null, 0.3f), dlg);
 
+            WorldBuilder.BuildAll(room, dlg, wallMat, floorMat, ceilMat, deskMat, darkMat, lightMat, chairMat);
+
             var wst = ws.gameObject.AddComponent<WorkstationTerminal>();
             wst.seatPoint = seat; wst.terminalUI = termUi;
 
@@ -164,7 +171,7 @@ namespace ZeroDay.EditorTools
             Debug.Log("ZERO//DAY: SOC scene built at " + ScenePath + ". Press Play.");
         }
 
-        private static void BuildNpc(Transform parent, string id, Vector3 pos, float yaw, Material shirt, Material skin, DialogueUI ui)
+        internal static void BuildNpc(Transform parent, string id, Vector3 pos, float yaw, Material shirt, Material skin, DialogueUI ui)
         {
             var root = new GameObject("NPC_" + id);
             root.transform.SetParent(parent, false);
@@ -179,9 +186,10 @@ namespace ZeroDay.EditorTools
             col.height = 1.8f; col.radius = 0.32f; col.center = new Vector3(0f, 0.9f, 0f);
             var npc = root.AddComponent<NpcInteractable>();
             npc.npcId = id; npc.dialogueUI = ui;
+            root.AddComponent<NpcAnimator>();
         }
 
-        private static void Part(PrimitiveType type, string name, Transform parent, Vector3 localPos, Vector3 scale, Material mat)
+        internal static void Part(PrimitiveType type, string name, Transform parent, Vector3 localPos, Vector3 scale, Material mat)
         {
             var go = GameObject.CreatePrimitive(type);
             go.name = name;
@@ -207,7 +215,7 @@ namespace ZeroDay.EditorTools
             Box("ChairStem", g, new Vector3(x, 0.23f, z - 0.95f), new Vector3(0.07f, 0.46f, 0.07f), dark);
         }
 
-        private static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, bool collider = true)
+        internal static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, bool collider = true)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -219,7 +227,7 @@ namespace ZeroDay.EditorTools
             return go;
         }
 
-        private static Material Mat(string name, Color color, Color? emission, float smoothness)
+        internal static Material Mat(string name, Color color, Color? emission, float smoothness)
         {
             string path = "Assets/Materials/" + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -243,7 +251,7 @@ namespace ZeroDay.EditorTools
             return m;
         }
 
-        private static Canvas MakeCanvas(string name, int order)
+        internal static Canvas MakeCanvas(string name, int order)
         {
             var go = new GameObject(name);
             var c = go.AddComponent<Canvas>();

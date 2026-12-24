@@ -21,7 +21,7 @@ namespace ZeroDay.Game
     ///          game uploads a transcript of what you did, the server replays it, and the server's profile replaces the local one.
     ///          Promotions are requested from the server and use the certificates it holds.
     /// </summary>
-    public class GameSession : MonoBehaviour
+    public partial class GameSession : MonoBehaviour
     {
         public const string Slot = "autosave";
         private const string LegacyPrefToken = "zd.token", PrefUrl = "zd.url", PrefPending = "zd.pendingAttempt";
@@ -39,6 +39,8 @@ namespace ZeroDay.Game
 
         private FileSaveStore _store;
         private TokenVault _vault;
+        private const string AchievementSlot = "achievements";
+        private AchievementLedger _badges = new AchievementLedger();
         private const string LabSlot = "lab-progress";
 
         /// <summary>Practice record of finished Training Lab lessons. Local only; it never affects pay, rank or certificates.</summary>
@@ -64,6 +66,10 @@ namespace ZeroDay.Game
             Campaign = new CampaignManager(profile ?? new CampaignProfile(), Qualifications);
             Campaign.PromotionRequested += OnPromotionRequested;
 
+            try { if (_store.Exists(AchievementSlot)) _badges = AchievementLedger.FromJson(_store.Read(AchievementSlot)); }
+            catch (IOException e) { Debug.LogWarning("Badges could not be read: " + e.Message); }
+            if (AudioManager.Instance == null) gameObject.AddComponent<AudioManager>();
+            if (FindObjectOfType<HudOverlay>() == null) gameObject.AddComponent<HudOverlay>();
             try { if (_store.Exists(LabSlot)) Lab = LabProgress.FromJson(_store.Read(LabSlot)); }
             catch (IOException e) { Debug.LogWarning("Lab progress could not be read: " + e.Message); }
             Backend.BaseUrl = PlayerPrefs.GetString(PrefUrl, "");
@@ -139,8 +145,23 @@ namespace ZeroDay.Game
         {
             Busy = true;
             BackendResponse r = null;
-            yield return Backend.Send("POST", "game/attempts", new Dictionary<string, object> { { "mission_id", missionId }, { "difficulty", difficulty.ToString() } }, x => r = x);
+            yield return Backend.Send("POST", ApiRoutes.StartAttempt, new Dictionary<string, object> { { "mission_id", missionId }, { "difficulty", difficulty.ToString() } }, x => r = x);
             Busy = false;
+            if (!r.Ok && r.Status == 404)
+            {
+                // The server's game service is switched off (its default). Never pretend progress is official: play as local practice.
+                Campaign.RemotePromotion = false;
+                _serverAttemptId = 0; PlayerPrefs.DeleteKey(PrefPending);
+                string practiceError;
+                bool started = StartLocal(missionId, difficulty, out practiceError);
+                if (started && Terminal != null)
+                {
+                    Terminal.AddSystemLine("The NEXUS server's game service is not enabled yet, so this attempt is PRACTICE ONLY.");
+                    Terminal.AddSystemLine("Nothing is recorded on your account, and any promotion stays provisional.");
+                }
+                done(started, practiceError);
+                yield break;
+            }
             if (!r.Ok) { done(false, r.Error); yield break; }
 
             string err;
@@ -190,8 +211,27 @@ namespace ZeroDay.Game
             Terminal.CommandExecuted += OnCommand;
         }
 
+        /// <summary>Unofficial local badges, derived from real progress. The platform records official achievements.</summary>
+        private void CheckBadges()
+        {
+            var fresh = _badges.Collect(Campaign.Profile, Lab);
+            if (fresh.Count == 0) return;
+            foreach (var a in fresh) HudOverlay.Toast("Badge unlocked", a.Title);
+            AudioManager.Play(ZeroDay.Engine.Presentation.Sfx.Achievement);
+            try { _store.Write(AchievementSlot, _badges.ToJson()); }
+            catch (IOException e) { Debug.LogWarning("Badges could not be saved: " + e.Message); }
+        }
+
+        public IEnumerable<KeyValuePair<AchievementDef, bool>> BadgeList()
+        {
+            var earned = Achievements.Evaluate(Campaign.Profile, Lab);
+            foreach (var a in Achievements.All) yield return new KeyValuePair<AchievementDef, bool>(a, earned.Contains(a.Id));
+        }
+
         private void OnCommand()
         {
+            if (Terminal != null)
+                AudioManager.Play(Terminal.Session.LastExitCode == 0 ? ZeroDay.Engine.Presentation.Sfx.Ok : ZeroDay.Engine.Presentation.Sfx.Error, 0.5f);
             if (InLab)
             {
                 if (Terminal != null && LabSessions.IsComplete(Terminal.Session) && Terminal.Session.State.Mission is LabMission)
@@ -207,9 +247,11 @@ namespace ZeroDay.Game
                         Terminal.AddSystemLine(next != null ? "Next up: " + next.Title + ". Press Esc and pick it from the menu." : "You have finished the whole Training Lab. Outstanding.");
                     }
                 }
+                CheckBadges();
                 return;
             }
             Save(); TrySubmit();
+            CheckBadges();
         }
 
         private void SaveLab()
@@ -249,7 +291,7 @@ namespace ZeroDay.Game
             Terminal.AddSystemLine("SERVER: uploading your report for verification...");
 
             BackendResponse r = null;
-            yield return Backend.Send("POST", "game/attempts/" + _serverAttemptId + "/submit", new Dictionary<string, object> { { "transcript", transcript } }, x => r = x);
+            yield return Backend.Send("POST", ApiRoutes.SubmitAttempt(_serverAttemptId), new Dictionary<string, object> { { "transcript", transcript } }, x => r = x);
 
             if (r.Ok)
             {
@@ -282,7 +324,7 @@ namespace ZeroDay.Game
         private IEnumerator PromoteRoutine()
         {
             BackendResponse r = null;
-            yield return Backend.Send("POST", "game/promote", new Dictionary<string, object>(), x => r = x);
+            yield return Backend.Send("POST", ApiRoutes.Promote, new Dictionary<string, object>(), x => r = x);
             if (r.Ok)
             {
                 string err;
@@ -306,7 +348,7 @@ namespace ZeroDay.Game
             Busy = true;
             Backend.BaseUrl = url; Backend.Token = "";
             BackendResponse r = null;
-            yield return Backend.Send("POST", "auth/login", new Dictionary<string, object> { { "email", email }, { "password", password }, { "device_name", "pc-game" } }, x => r = x);
+            yield return Backend.Send("POST", ApiRoutes.Login, new Dictionary<string, object> { { "email", email }, { "password", password }, { "device_name", "pc-game" } }, x => r = x);
             if (!r.Ok) { Busy = false; done(false, r.Error); yield break; }
 
             Backend.Token = Convert.ToString(r.Body["token"]);
@@ -321,7 +363,7 @@ namespace ZeroDay.Game
         private IEnumerator RefreshAccount()
         {
             BackendResponse me = null;
-            yield return Backend.Send("GET", "me", null, x => me = x);
+            yield return Backend.Send("GET", ApiRoutes.Me, null, x => me = x);
             if (!me.Ok)
             {
                 if (me.Status == 401) { Backend.Token = ""; _vault.Clear(); }
@@ -334,7 +376,8 @@ namespace ZeroDay.Game
             Campaign.RemotePromotion = true;
 
             BackendResponse career = null;
-            yield return Backend.Send("GET", "game/career", null, x => career = x);
+            yield return Backend.Send("GET", ApiRoutes.Career, null, x => career = x);
+            if (!career.Ok && career.Status == 404) Campaign.RemotePromotion = false;   // game service off: keep local, provisional rules
             if (career.Ok)
             {
                 string err;
@@ -345,7 +388,7 @@ namespace ZeroDay.Game
 
         public void Logout()
         {
-            if (Online) StartCoroutine(Backend.Send("POST", "auth/logout", new Dictionary<string, object>(), x => { }));
+            if (Online) StartCoroutine(Backend.Send("POST", ApiRoutes.Logout, new Dictionary<string, object>(), x => { }));
             Backend.Token = "";
             AccountName = "";
             _vault.Clear();

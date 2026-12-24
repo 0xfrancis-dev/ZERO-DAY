@@ -23,6 +23,20 @@ namespace ZeroDay.Game
             set { PlayerPrefs.SetInt("zd.headBob", value ? 1 : 0); }
         }
 
+        /// <summary>0..1, scales every sound. Default 0.6.</summary>
+        public static float MasterVolume
+        {
+            get { return PlayerPrefs.GetFloat("zd.volume", 0.6f); }
+            set { PlayerPrefs.SetFloat("zd.volume", Mathf.Clamp(value, 0f, 1f)); }
+        }
+
+        /// <summary>Stops colleague idle animation and screen flicker (accessibility).</summary>
+        public static bool ReduceMotion
+        {
+            get { return PlayerPrefs.GetInt("zd.reduceMotion", 0) == 1; }
+            set { PlayerPrefs.SetInt("zd.reduceMotion", value ? 1 : 0); }
+        }
+
         public static int TerminalFontSize
         {
             get { return PlayerPrefs.GetInt("zd.termFont", 18); }

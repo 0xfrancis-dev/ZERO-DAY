@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace UnityEngine
 {
-    public class Object { public string name; public static void DestroyImmediate(Object o) { } public static void Destroy(Object o) { } public static void DontDestroyOnLoad(Object o) { } }
+    public class Object { public string name; public static T FindObjectOfType<T>() where T : Object { return default(T); } public static void DestroyImmediate(Object o) { } public static void Destroy(Object o) { } public static void DontDestroyOnLoad(Object o) { } }
     public class Component : Object
     {
         public GameObject gameObject; public Transform transform;
@@ -31,7 +31,7 @@ namespace UnityEngine
     {
         public Vector3 position, localPosition, localScale, eulerAngles; public Quaternion rotation, localRotation; public Transform parent;
         public Vector3 right, forward, up;
-        public void SetParent(Transform p, bool worldPositionStays) { }
+        public void SetParent(Transform p, bool worldPositionStays) { } public Transform Find(string n) { return null; }
         public Vector3 TransformPoint(Vector3 v) { return v; }
         public void SetPositionAndRotation(Vector3 p, Quaternion r) { }
     }
@@ -47,14 +47,14 @@ namespace UnityEngine
         public static Vector3 operator -(Vector3 a, Vector3 b) { return a; }
         public static Vector3 operator +(Vector3 a, Vector3 b) { return a; } public static Vector3 operator *(Vector3 a, float f) { return a; }
         public static Vector3 operator *(float f, Vector3 a) { return a; }
-        public static Vector3 Lerp(Vector3 a, Vector3 b, float t) { return a; } }
-    public struct Quaternion { public static Quaternion Euler(float x, float y, float z) { return default(Quaternion); }
+        public static Vector3 Lerp(Vector3 a, Vector3 b, float t) { return a; } public static float Distance(Vector3 a, Vector3 b) { return 0; } }
+    public struct Quaternion { public Vector3 eulerAngles; public static Quaternion Euler(float x, float y, float z) { return default(Quaternion); }
         public static Quaternion Slerp(Quaternion a, Quaternion b, float t) { return a; } public static Quaternion identity; public static Quaternion LookRotation(Vector3 v) { return default(Quaternion); }
         public static Quaternion operator *(Quaternion a, Quaternion b) { return a; } }
     public struct Matrix4x4 { public static Matrix4x4 TRS(Vector3 p, Quaternion q, Vector3 s) { return default(Matrix4x4); } }
     public struct Rect { public float x, y, width, height, xMin; public Rect(float x, float y, float w, float h) { this.x = x; this.y = y; width = w; height = h; } }
     public struct Color { public float r, g, b, a; public Color(float r, float g, float b) { this.r = r; this.g = g; this.b = b; a = 1; }
-        public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; } public static Color white, black; }
+        public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; } public static Color white, black; public static Color operator *(Color c, float f) { return c; } }
     public struct Ray { }
     public struct RaycastHit { public Collider collider; }
     public class Collider : Component { }
@@ -71,10 +71,11 @@ namespace UnityEngine
     {
         public static float Clamp(float v, float a, float b) { return v; } public static int Clamp(int v, int a, int b) { return v; }
         public static float Clamp01(float v) { return v; } public static float Max(float a, float b) { return a; } public static int Max(int a, int b) { return a; }
-        public static float Lerp(float a, float b, float t) { return a; } public static float Exp(float f) { return f; } public static float Sin(float f) { return f; }
+        public static float Lerp(float a, float b, float t) { return a; } public static float Exp(float f) { return f; } public static float Sin(float f) { return f; } public static float Abs(float f) { return f; } public static float LerpAngle(float a, float b, float t) { return a; }
         public static float SmoothStep(float a, float b, float t) { return a; } public static int CeilToInt(float f) { return 0; } public static int RoundToInt(float f) { return 0; }
     }
-    public static class Time { public static float deltaTime, unscaledDeltaTime, unscaledTime; public static int frameCount; }
+    public static class Time { public static float deltaTime, unscaledDeltaTime, unscaledTime, time; public static int frameCount; }
+    public static class Random { public static float value; }
     public static class Debug { public static void Log(object o) { } public static void LogWarning(object o) { } public static void LogError(object o) { } }
     public static class Application { public static string persistentDataPath; public static void Quit() { } }
     public static class SystemInfo { public static string deviceUniqueIdentifier = "stub"; }
@@ -87,12 +88,13 @@ namespace UnityEngine
     public static class GUIUtility { public static string systemCopyBuffer; }
     public class GUIStyle { public bool richText; }
     public class GUISkin { public GUIStyle label; }
-    public static class GUI { public static bool enabled; public static GUISkin skin; public static Color color; public static Matrix4x4 matrix; public static void DrawTexture(Rect r, Texture t) { } }
+    public static class GUI { public static void Label(Rect r, string s) { } public static void Box(Rect r, string s) { } public static bool enabled; public static GUISkin skin; public static Color color; public static Matrix4x4 matrix; public static void DrawTexture(Rect r, Texture t) { } }
     public class Texture : Object { } public class Texture2D : Texture { public static Texture2D whiteTexture; }
     public class GUILayoutOption { }
     public static class GUILayout
     {
         public static void Label(string s, params GUILayoutOption[] o) { } public static bool Button(string s, params GUILayoutOption[] o) { return false; }
+        public static Vector2 BeginScrollView(Vector2 p, params GUILayoutOption[] o) { return p; } public static void EndScrollView() { }
         public static void Space(float f) { } public static void BeginArea(Rect r) { } public static void EndArea() { }
         public static void BeginHorizontal() { } public static void EndHorizontal() { }
         public static GUILayoutOption Height(float f) { return null; } public static GUILayoutOption Width(float f) { return null; }
@@ -108,9 +110,12 @@ namespace UnityEngine
     public class Camera : Behaviour { public float fieldOfView, nearClipPlane, farClipPlane; public CameraClearFlags clearFlags; public Color backgroundColor; }
     public enum CameraClearFlags { SolidColor }
     public class AudioListener : Behaviour { }
-    public enum LightType { Point } public enum LightShadows { None }
+    public class AudioClip : Object { public static AudioClip Create(string name, int lengthSamples, int channels, int frequency, bool stream) { return null; } public bool SetData(float[] data, int offsetSamples) { return true; } }
+    public class AudioSource : Behaviour { public bool playOnAwake, loop; public float volume; public AudioClip clip; public void Play() { } public void PlayOneShot(AudioClip c, float v) { } }
+    public class BoxCollider : Collider { }
+    public enum LightType { Point, Directional } public enum LightShadows { None }
     public class Light : Behaviour { public LightType type; public float range, intensity; public Color color; public LightShadows shadows; }
-    public class Renderer : Component { public Material sharedMaterial; }
+    public class Renderer : Component { public Material sharedMaterial; public Material material; }
     public class Shader : Object { public static Shader Find(string n) { return null; } }
     public enum MaterialGlobalIlluminationFlags { None }
     public class Material : Object
@@ -184,12 +189,17 @@ namespace UnityEngine.InputSystem
 namespace UnityEditor
 {
     public class MenuItem : Attribute { public MenuItem(string s) { } }
+    public class InitializeOnLoadAttribute : Attribute { }
     public static class EditorUtility { public static bool DisplayDialog(string t, string m, string ok, string cancel) { return true; } public static void SetDirty(UnityEngine.Object o) { } }
     public static class AssetDatabase
     {
         public static bool IsValidFolder(string p) { return true; } public static string CreateFolder(string parent, string n) { return ""; }
         public static T LoadAssetAtPath<T>(string p) where T : UnityEngine.Object { return null; } public static void CreateAsset(UnityEngine.Object o, string p) { } public static void SaveAssets() { }
     }
+    public enum BuildTarget { StandaloneWindows64 } public enum BuildOptions { None }
+    public struct BuildPlayerOptions { public string[] scenes; public string locationPathName; public BuildTarget target; public BuildOptions options; }
+    public static class BuildPipeline { public static Build.Reporting.BuildReport BuildPlayer(BuildPlayerOptions o) { return null; } }
+    public static class EditorApplication { public static void Exit(int code) { } }
     public class EditorBuildSettingsScene { public EditorBuildSettingsScene(string p, bool e) { } }
     public static class EditorBuildSettings { public static EditorBuildSettingsScene[] scenes; }
 }
@@ -198,4 +208,11 @@ namespace UnityEditor.SceneManagement
     public enum NewSceneSetup { EmptyScene } public enum NewSceneMode { Single }
     public struct Scene { }
     public static class EditorSceneManager { public static Scene NewScene(NewSceneSetup s, NewSceneMode m) { return default(Scene); } public static bool SaveScene(Scene s, string p) { return true; } }
+}
+
+namespace UnityEditor.Build.Reporting
+{
+    public enum BuildResult { Unknown, Succeeded, Failed }
+    public class BuildSummary { public BuildResult result; public int totalErrors; public ulong totalSize; }
+    public class BuildReport { public BuildSummary summary; }
 }
