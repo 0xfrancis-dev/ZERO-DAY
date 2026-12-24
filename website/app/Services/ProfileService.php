@@ -6,11 +6,12 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\UserProfile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /** The only code that reads or writes profile fields, so web and API behave identically. */
 class ProfileService
 {
-    /** @return array{bio:?string,country_code:?string,portfolio_visibility:string} */
+    /** @return array{bio:?string,country_code:?string,portfolio_visibility:string,portfolio_path:?string} */
     public function present(User $user): array
     {
         $p = $user->profile;
@@ -18,6 +19,8 @@ class ProfileService
             'bio' => $p?->bio,
             'country_code' => $p?->country_code,
             'portfolio_visibility' => $p?->portfolio_visibility ?? 'private',
+            // The address is only revealed while the portfolio is public.
+            'portfolio_path' => ($p?->portfolio_visibility === 'public' && $p->portfolio_slug) ? '/portfolio/' . $p->portfolio_slug : null,
         ];
     }
 
@@ -39,7 +42,14 @@ class ProfileService
                 $fields['country_code'] = strtoupper($fields['country_code']);
             }
             if ($fields !== []) {
-                UserProfile::updateOrCreate(['user_id' => $user->id], $fields);
+                $profile = UserProfile::updateOrCreate(['user_id' => $user->id], $fields);
+                // Create the opaque public address the first time the portfolio is made public; keep it stable afterwards.
+                if ($profile->portfolio_visibility === 'public' && $profile->portfolio_slug === null) {
+                    do {
+                        $slug = Str::lower(Str::random(12));
+                    } while (UserProfile::where('portfolio_slug', $slug)->exists());
+                    $profile->update(['portfolio_slug' => $slug]);
+                }
             }
             AuditLog::record($user->id, 'profile.update', 'user', (string) $user->id, ['fields' => array_keys($data)]);
         });

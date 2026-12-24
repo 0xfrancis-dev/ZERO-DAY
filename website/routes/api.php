@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CertificateController;
 use App\Http\Controllers\Api\V1\LearningController;
+use App\Http\Controllers\Api\V1\PortfolioController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,6 +20,9 @@ Route::prefix('v1')->group(function () {
     // Public
     Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+    Route::post('auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
+    Route::get('portfolio/{slug}', [PortfolioController::class, 'show'])->middleware('throttle:60,1');
     Route::get('certificates/verify/{publicId}', [CertificateController::class, 'verify'])->middleware('throttle:60,1');
 
     // Signed in (Sanctum bearer token)
@@ -26,6 +30,7 @@ Route::prefix('v1')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::get('profile', [AuthController::class, 'me']);
+        Route::get('profile/achievements', [PortfolioController::class, 'achievements']);
         Route::patch('profile', [AuthController::class, 'updateProfile'])->middleware('throttle:20,1');
 
         Route::get('courses', [AcademyController::class, 'courses']);

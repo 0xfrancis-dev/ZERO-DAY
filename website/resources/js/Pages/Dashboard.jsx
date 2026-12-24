@@ -4,7 +4,7 @@ import { ProgressBar } from '../Components/Notice';
 
 const STATUS_TONE = { active: 'text-ok', revoked: 'text-bad', superseded: 'text-warn' };
 
-export default function Dashboard({ certificates, courses, enrollments }) {
+export default function Dashboard({ certificates, courses, enrollments, achievements }) {
     const { auth, app } = usePage().props;
     return (
         <SiteLayout>
@@ -27,6 +27,18 @@ export default function Dashboard({ certificates, courses, enrollments }) {
                             ))}
                         </ul>
                     )}
+                </section>
+
+                <section aria-labelledby="ach" className="mt-6 rounded-lg border border-line bg-panel p-5">
+                    <h2 id="ach" className="font-semibold">Achievements</h2>
+                    <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {achievements.map((a) => (
+                            <li key={a.key} className={`rounded-md border px-3 py-2 text-sm ${a.awarded_at ? 'border-ok/40' : 'border-line text-muted'}`}>
+                                <p className="font-medium">{a.title} {a.awarded_at && <span className="ml-1 text-xs text-ok">earned</span>}</p>
+                                <p className="text-xs text-muted">{a.description}</p>
+                            </li>
+                        ))}
+                    </ul>
                 </section>
 
                 <div className="mt-6 grid gap-6 md:grid-cols-2">

@@ -37,10 +37,11 @@ export default function Profile({ profile }) {
                         <legend className="text-sm font-medium">Who can see your portfolio?</legend>
                         <div className="mt-2 space-y-2 text-sm">
                             <label className="flex items-start gap-2"><input type="radio" name="vis" checked={data.portfolio_visibility === 'private'} onChange={() => setData('portfolio_visibility', 'private')} /><span>Only me <span className="text-muted">(default)</span></span></label>
-                            <label className="flex items-start gap-2"><input type="radio" name="vis" checked={data.portfolio_visibility === 'public'} onChange={() => setData('portfolio_visibility', 'public')} /><span>Anyone with the link <span className="text-muted">(the public portfolio page is not available yet; this saves your choice for when it is)</span></span></label>
+                            <label className="flex items-start gap-2"><input type="radio" name="vis" checked={data.portfolio_visibility === 'public'} onChange={() => setData('portfolio_visibility', 'public')} /><span>Anyone with the link <span className="text-muted">(your portfolio shows your name, bio, valid certificates, completed programmes and achievements; never your email)</span></span></label>
                         </div>
                         {errors.portfolio_visibility && <p role="alert" className="mt-1 text-xs text-bad">{errors.portfolio_visibility}</p>}
                     </fieldset>
+                    {profile.portfolio_path && data.portfolio_visibility === 'public' && <p className="text-sm">Your public portfolio: <a className="text-cyan underline" href={profile.portfolio_path}>{profile.portfolio_path}</a></p>}
                     <div className="flex items-center gap-4">
                         <button type="submit" disabled={processing} className="rounded-md bg-cyan px-5 py-2 text-sm font-semibold text-ink hover:bg-cyan/90 disabled:opacity-50">{processing ? 'Saving…' : 'Save profile'}</button>
                         <p role="status" className="text-sm text-ok">{recentlySuccessful ? flash.status ?? 'Saved.' : ''}</p>

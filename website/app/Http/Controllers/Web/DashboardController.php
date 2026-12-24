@@ -7,13 +7,14 @@ use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Services\AcademyService;
+use App\Services\AchievementService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __construct(private readonly AcademyService $academy)
+    public function __construct(private readonly AcademyService $academy, private readonly AchievementService $achievements)
     {
     }
 
@@ -33,6 +34,6 @@ class DashboardController extends Controller
                 'progress' => $this->academy->summary($e->course, $e),
             ]);
 
-        return Inertia::render('Dashboard', ['certificates' => $certificates, 'courses' => $courses, 'enrollments' => $enrollments]);
+        return Inertia::render('Dashboard', ['certificates' => $certificates, 'courses' => $courses, 'enrollments' => $enrollments, 'achievements' => $this->achievements->listFor($request->user())]);
     }
 }

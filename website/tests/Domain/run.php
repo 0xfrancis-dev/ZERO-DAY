@@ -13,11 +13,13 @@ require __DIR__ . '/../../app/Domain/Certificates/CertificateSigner.php';
 require __DIR__ . '/../../app/Domain/Certificates/PublicIdGenerator.php';
 require __DIR__ . '/../../app/Domain/Academy/AssessmentScorer.php';
 require __DIR__ . '/../../app/Domain/Academy/ProgressCalculator.php';
+require __DIR__ . '/../../app/Domain/Academy/AchievementRules.php';
 require __DIR__ . '/../../app/Domain/Game/VerifierException.php';
 require __DIR__ . '/../../app/Domain/Game/VerifierClient.php';
 
 use App\Domain\Academy\AssessmentScorer;
 use App\Domain\Academy\ProgressCalculator;
+use App\Domain\Academy\AchievementRules;
 use App\Domain\Certificates\CertificateSigner;
 use App\Domain\Certificates\PublicIdGenerator;
 use App\Domain\Game\VerifierClient;
@@ -226,6 +228,16 @@ foreach (['cybersecurity-foundations', 'linux-command-line'] as $name) {
     foreach ($final as $q) { $perfect[$q['id']] = $q['type'] === 'multi' ? $q['correct'] : $q['correct'][0]; }
     check(AssessmentScorer::score($final, $perfect)['percent'] === 100 && AssessmentScorer::score($final, [])['percent'] === 0, "content $name: perfect answers score 100 and a blank paper scores 0");
 }
+
+// ---- Achievement rules ----
+$none = ['lessons_completed' => 0, 'completed_courses' => [], 'active_certificates' => 0];
+$some = ['lessons_completed' => 10, 'completed_courses' => ['linux-command-line'], 'active_certificates' => 1];
+check(!AchievementRules::isMet('lessons_completed', ['count' => 1], $none) && AchievementRules::isMet('lessons_completed', ['count' => 10], $some), 'achievements: lesson count threshold');
+check(AchievementRules::isMet('course_completed', ['course_key' => 'linux-command-line'], $some) && !AchievementRules::isMet('course_completed', ['course_key' => 'cybersecurity-foundations'], $some), 'achievements: a specific completed course');
+check(AchievementRules::isMet('certificate_earned', ['count' => 1], $some) && !AchievementRules::isMet('certificate_earned', ['count' => 2], $some), 'achievements: certificate count');
+check(!AchievementRules::isMet('any_course_completed', [], $none) && AchievementRules::isMet('any_course_completed', [], $some), 'achievements: any course completed');
+check(!AchievementRules::isMet('invented_rule', [], $some) && !AchievementRules::isMet('course_completed', [], $some), 'achievements: unknown rules and missing parameters never award');
+check(AchievementRules::isMet('lessons_completed', ['count' => 0], ['lessons_completed' => 1, 'completed_courses' => [], 'active_certificates' => 0]) && !AchievementRules::isMet('lessons_completed', ['count' => 0], $none), 'achievements: a zero threshold still needs at least one lesson');
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Http\Requests\UpdateProfileRequest;
+use App\Services\AccountRecoveryService;
 use App\Services\CertificateService;
 use App\Services\ProfileService;
 use Illuminate\Http\JsonResponse;
@@ -64,6 +65,26 @@ class AuthController extends Controller
             'user' => $this->publicUser($user) + ['profile' => $profiles->present($user)],
             'certificates' => $certificates->activeProgrammeKeys($user),
         ]);
+    }
+
+    /** Always answers 202 with the same body, whether or not the account exists. */
+    public function forgotPassword(Request $request, AccountRecoveryService $recovery): JsonResponse
+    {
+        $data = $request->validate(['email' => ['required', 'email']]);
+        $recovery->sendLink($data['email']);
+        return response()->json(['message' => 'If an account exists for that email, a reset link has been sent.'], 202);
+    }
+
+    public function resetPassword(Request $request, AccountRecoveryService $recovery): JsonResponse
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string'], 'email' => ['required', 'email'],
+            'password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::min(10)->letters()->numbers()],
+        ]);
+        if (!$recovery->reset($data)) {
+            return response()->json(['message' => 'This reset link is invalid or has expired.', 'errors' => ['email' => ['This reset link is invalid or has expired.']]], 422);
+        }
+        return response()->json(['message' => 'Password changed. Sign in again on every device.']);
     }
 
     /** Update the signed-in user's own display name and optional profile fields. Email, password and admin status never change here. */

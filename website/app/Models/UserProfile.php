@@ -9,7 +9,7 @@ class UserProfile extends Model
 {
     public const VISIBILITIES = ['private', 'public'];
 
-    protected $fillable = ['user_id', 'bio', 'country_code', 'portfolio_visibility'];
+    protected $fillable = ['user_id', 'bio', 'country_code', 'portfolio_visibility', 'portfolio_slug'];
 
     public function user(): BelongsTo
     {

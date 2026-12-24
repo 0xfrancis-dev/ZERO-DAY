@@ -1,39 +1,30 @@
 # Website / backend status (Agent 1)
-Branch `website`. Updated 2026-12-20. Legend: DONE = implemented and verified here; WRITTEN = code exists, not executed here; MISSING; BLOCKED.
+Branch `website`. Updated 2026-12-24. Legend: **checked** = verified in the authoring environment; **written** = code exists but has NOT been executed there.
 
-## Verified in the authoring environment (exact commands)
+## What was actually run (authoring environment)
 | Check | Command | Result |
 |---|---|---|
-| PHP syntax, all PHP files | `php -l` on every file under app, routes, bootstrap, config, database, tests, public | no errors |
-| Framework-free domain tests | `php tests/Domain/run.php` (PHP 8.3.6) | 36 passed, 0 failed, 1 skipped (.NET round trip: no `dotnet` here) |
-| Frontend production build | `npm run build` (Vite 8, React 19, Tailwind 4, Inertia client 2.x) | built OK, ~146 kB gzip JS, 3.6 kB gzip CSS |
+| PHP syntax, all PHP files | `php -l` on app, routes, bootstrap, database, tests | no errors |
+| Framework-free domain tests | `php tests/Domain/run.php` (PHP 8.3) | **63 passed, 0 failed, 1 skipped** (the .NET round trip: no `dotnet` here) |
+| Seed content structure | inside the domain tests: both programmes, 56 lessons, every question validated, perfect answers score 100, blank scores 0 | passed |
+| Markdown renderer | rendered all 47 lesson bodies server-side; HTML in content stays escaped | passed |
+| Frontend build | `npm run build` | passed |
 
-## NOT run
-`composer install`, `php artisan migrate`, `php artisan test` (all Laravel feature tests), the C# engine tests, any browser/visual check, any end-to-end test.
-Reason: Packagist was blocked in the authoring environment and Bash package installs were restricted.
+## NOT run by the author
+`composer install`, `php artisan migrate`, `php artisan test` (all Laravel feature tests), browser or visual checks, end-to-end flows, the C# engine tests. Packagist was blocked in the authoring environment for the whole project. The owner reported a green local build on 2026-12-20, before Stages 3 and later; **please run `php artisan migrate:fresh --seed` and `php artisan test` again and report failures.**
 
-## Stage 3 preparation (2026-12-20)
-- WRITTEN, not executed: approved `user_profiles` (migration, `UserProfile`, `ProfileService`, shared `UpdateProfileRequest`, `PATCH /api/v1/profile` fields, website `/profile` page, tests). `npm run build` and `php -l` pass.
-- PROPOSED, awaiting approval, **not implemented**: `docs/PROPOSAL-academy-schema.md` (`course_modules`, `lessons`, `enrollments`, `lesson_progress`).
-- DRAFT: `docs/CONTENT-OUTLINES-intro-programmes.md` (outlines only; no lesson text or questions).
-
-## Stage 2 (identity and API conventions)
-- WRITTEN, not executed: browser session + CSRF auth (`/login`, `/register`, `/logout`), dashboard page, `PATCH /profile` (name only), JSON-always error rendering for `/api/*`, feature tests `WebAuthTest` and `ProfileApiTest`.
-- DONE (built): React pages Login, Register, Dashboard, shared layout; `npm run build` passes.
-- DONE: full API reference `docs/API.md`; `docs/PROPOSAL-user-profiles.md` awaiting approval.
-- Owner reported the local build green on 2026-12-20; the author has not seen the output, so the Laravel checks above remain unverified by the author.
-
-## Stage 1 (foundation)
-- WRITTEN: hand-built Laravel skeleton (`composer.json`, `artisan`, `bootstrap`, routes, `User` model/factory, base + Sanctum migrations, `.env.example`, `phpunit.xml`). Dependency constraints are **unresolved guesses** until `composer install` succeeds.
-- WRITTEN (adapted from archive): auth (Sanctum tokens), courses, assessments, certificates (Ed25519, revoke/reissue, public verify), audit log, admin actions, migrations (dates renamed from 2031 to 2026-12-20), sample seeder, feature tests (paths updated).
-- WRITTEN: routes mapped to contract groups (`docs/ROUTE-MAPPING.md`); game/career routes isolated behind `ZERODAY_GAME_API_ENABLED` (default off).
-- DONE: React/Inertia/Tailwind/Vite build; landing page (`Home`) and a public certificate-verify widget calling the real API (widget untested against a running Laravel).
+## Implemented (written; see "run" above for what was verified)
+- **Identity:** website session + CSRF sign-in and registration; Sanctum tokens for the app and game; password recovery (web and API; reset revokes all tokens); profile (name, optional bio, country, visibility); public portfolio with opaque address, shown only when the owner sets it public.
+- **Academy:** modules, lessons, enrolments, progress; server-decided completion; knowledge checks complete only on a recorded pass; final assessment gated behind required lessons; certificates only from a passing final; website pages for programmes, lessons, quizzes, certificates and public verification.
+- **Achievements:** seven server-awarded achievements, evaluated after lesson, course and assessment events. No client can award one.
+- **Content:** DRAFT lessons and questions for Cybersecurity Foundations and Linux and Command Line (28 lessons each, module checks, 20-question finals). Shown with a "draft content" notice until `ZERODAY_CONTENT_REVIEWED=true`. **A qualified person must review before this is presented as reliable teaching or certification content.**
+- **Docs:** `README.md`, `docs/API.md` (all current endpoints), `docs/ROUTE-MAPPING.md`, `INTEGRATION-HANDOVER.md`, schema and content proposals.
 
 ## Partial
-Sample assessment content is placeholder. `admin` is a boolean flag, not roles/permissions.
+Admin is a boolean flag with three API actions and no website UI. Certificates are shown as text (no PDF or QR). Six further planned programmes are catalogued as unpublished placeholders. Email addresses are not verified at registration.
 
 ## Missing
-Email verification, password recovery, social login; `user_profiles` storage (proposal pending); Academy lessons/progress; certificate PDF/QR; dashboard, profile and admin UI; achievements; career/promotion tables; portfolio; notifications; community; cloud saves; full endpoint documentation; pagination; security review.
+Email verification; social login (Google, Facebook); certificate PDF and QR; admin and content-management UI; notifications; community; cloud saves and `game_missions`; roles and permissions tables; `career_ranks` and promotion tables (these depend on the game); pagination; question randomisation; automated browser tests; a security review.
 
-## Blocked / awaiting owner
-Packagist access in the authoring environment (owner will run `composer install` locally). Contract changes listed in `docs/ROUTE-MAPPING.md`. .NET verifier integration (deferred by owner).
+## Blocked or deferred by owner decision
+.NET verifier integration and the game and career routes (`ZERODAY_GAME_API_ENABLED`, off by default). Packagist access for installing Laravel here.

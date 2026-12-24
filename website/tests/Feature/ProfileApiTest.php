@@ -44,7 +44,7 @@ class ProfileApiTest extends TestCase
     {
         $this->actingAs(User::factory()->create(), 'sanctum');
         $this->getJson('/api/v1/profile')->assertOk()
-            ->assertJsonPath('user.profile', ['bio' => null, 'country_code' => null, 'portfolio_visibility' => 'private']);
+            ->assertJsonPath('user.profile', ['bio' => null, 'country_code' => null, 'portfolio_visibility' => 'private', 'portfolio_path' => null]);
     }
 
     public function test_profile_fields_are_optional_updatable_and_clearable(): void

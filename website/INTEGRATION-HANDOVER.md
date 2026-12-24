@@ -8,8 +8,9 @@
 - Clients never send scores, ranks or certificates. Laravel computes them.
 
 ## Agent 2 (mobile)
-Available once Stage 1 is installed: `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /profile`, `PATCH /profile` (name only), `GET /courses`, `GET /assessments/{key}`, `POST /assessments/{key}/submit`, `GET /certificates`, public `GET /certificates/verify/{publicId}`.
-Not available yet: lessons/progress, portfolio, notifications, offline sync endpoints, token expiry settings (set `SANCTUM_EXPIRATION`).
+Available once the backend is installed and seeded (`php artisan migrate --seed`): `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /profile`, `PATCH /profile` (name only), `GET /courses`, `GET /assessments/{key}`, `POST /assessments/{key}/submit`, `GET /certificates`, public `GET /certificates/verify/{publicId}`.
+Also available: `GET /courses/{key}`, `POST/DELETE /academy/courses/{key}/enroll`, `GET /academy/lessons/{key}` (Markdown body; render as text, never raw HTML), `POST /academy/lessons/{key}/complete` (safe to replay offline: idempotent, server time is used), `GET /academy/progress`, `GET /profile/achievements`, public `GET /portfolio/{slug}`, `POST /auth/forgot-password`, `POST /auth/reset-password`. Complete schemas: `docs/API.md`.
+Not available yet: notifications, community, offline sync endpoints, certificate PDF/QR. Set `SANCTUM_EXPIRATION`; after a password reset all tokens are revoked, so handle `401` by signing in again.
 Use your development PC's LAN address as the API base URL, not `localhost`.
 
 ## Agent 3 (game)
@@ -20,3 +21,7 @@ None seeded. Register through `POST /auth/register` with fictional data. Sample 
 
 ## Known limitations
 See `website/STATUS.md`. Contract gaps and change proposals are listed in `website/docs/ROUTE-MAPPING.md` and await owner approval.
+
+
+## Rules clients must not duplicate
+Progress percentages, "unlocked" flags, achievements and course completion all come from the server; display them, do not recompute them. Quizzes: send answers, show only the score and verdict you receive (the server never returns which answers were right).
