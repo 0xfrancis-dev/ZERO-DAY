@@ -8,14 +8,13 @@ use App\Events\LessonCompleted;
 use App\Services\AchievementService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // This project ships its own personal_access_tokens migration; stop Sanctum adding a second one.
-        Sanctum::ignoreMigrations();
+        // Sanctum 4 no longer loads its own migration (ignoreMigrations() was removed), so only the project's
+        // personal_access_tokens migration exists. Nothing to switch off here.
     }
 
     public function boot(): void
