@@ -25,3 +25,14 @@ See `website/STATUS.md`. Contract gaps and change proposals are listed in `websi
 
 ## Rules clients must not duplicate
 Progress percentages, "unlocked" flags, achievements and course completion all come from the server; display them, do not recompute them. Quizzes: send answers, show only the score and verdict you receive (the server never returns which answers were right).
+
+
+## Stage 4 additions for the app and the game
+- **Verified email** is returned as `user.email_verified`; final assessments, community posting and public portfolios need it. `POST /auth/email/resend`.
+- **Social sign-in:** `GET /auth/social/providers`, then `POST /auth/social/{provider}` with the provider's access token. Show provider buttons only for providers listed.
+- **Certificate PDF:** `GET /certificates/{id}/pdf` (bearer token) returns a file; `GET /certificates` gives `pdf_url` and `page_url`.
+- **Notifications:** poll `GET /notifications?unread=1` (returns `unread_count`); mark with `POST /notifications/{id}/read`.
+- **Community:** plain text only. Render with a text view, never HTML.
+- **Cloud saves (game):** on load `GET /game/saves/main`; on save `PUT` with the `base_version` you downloaded. On `409`: download, merge, retry. Never put rank, score, money or certificates in a save expecting the server to honour them.
+- **Career (game):** use `GET /career`, `POST /career/promote`, attempts as in `docs/GAME-INTEGRATION.md`. Treat `503` as "try again later", not as a failed mission. `GET /game/missions` works even when the verifier is down.
+- **Pagination:** envelope `{data, meta}`; request `?page=`.

@@ -19,12 +19,12 @@ class AuthController extends Controller
 {
     public function showLogin(): Response
     {
-        return Inertia::render('Auth/Login');
+        return Inertia::render('Auth/Login', ['providers' => app(\App\Services\SocialAuthService::class)->enabled()]);
     }
 
     public function showRegister(): Response
     {
-        return Inertia::render('Auth/Register');
+        return Inertia::render('Auth/Register', ['providers' => app(\App\Services\SocialAuthService::class)->enabled()]);
     }
 
     public function register(Request $request): RedirectResponse
@@ -37,6 +37,11 @@ class AuthController extends Controller
 
         $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => Hash::make($data['password'])]);
         AuditLog::record($user->id, 'auth.register', 'user', (string) $user->id, ['channel' => 'web']);
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e); // a mail outage must not stop someone registering; they can request the email again
+        }
 
         Auth::login($user);
         $request->session()->regenerate();

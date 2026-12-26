@@ -10,5 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(AcademySeeder::class);
         $this->call(AchievementSeeder::class);
+        $this->call(RoleSeeder::class);
+        $this->call(CareerSeeder::class);
     }
 }

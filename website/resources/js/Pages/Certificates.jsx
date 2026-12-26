@@ -20,7 +20,10 @@ export default function Certificates({ certificates }) {
                                 <p className="font-semibold">{c.programme} <span className={`ml-2 font-mono text-xs uppercase ${TONE[c.status] ?? 'text-muted'}`}>{c.status === 'active' ? 'valid' : c.status}</span></p>
                                 <p className="mt-1 font-mono text-xs text-muted">{c.id} · issued {c.issued_at} · version {c.version}</p>
                                 <p className="mt-2 text-sm text-muted">Skills: {c.skills.join(', ')}</p>
-                                <Link href={`/verify/${c.id}`} className="mt-3 inline-block text-sm text-cyan underline">Public verification page</Link>
+                                <div className="mt-3 flex gap-4 text-sm">
+                                    <Link href={`/verify/${c.id}`} className="text-cyan underline">Public verification page</Link>
+                                    {c.status === 'active' && <a href={`/certificates/${c.id}/pdf`} className="text-cyan underline">Download PDF</a>}
+                                </div>
                             </li>
                         ))}
                     </ul>

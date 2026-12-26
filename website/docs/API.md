@@ -9,7 +9,7 @@ Paths are relative to `/api/v1`. Route groups follow `shared/SHARED-CONTRACT.md`
 - Token lifetime: set `SANCTUM_EXPIRATION` (minutes). An expired or revoked token returns `401`; the client must sign in again.
 - **Error shape:** `{"message": "...", "errors": {"field": ["..."]}}` (`errors` only for validation). Statuses: `401` not signed in, `403` not allowed, `404` not found, `422` validation or rule violation, `429` rate limited (retry after the `Retry-After` header), `5xx` server fault (retry later; safe to retry only idempotent calls).
 - Timestamps: ISO-8601 UTC. Certificate `issued_at` is a date (`YYYY-MM-DD`).
-- IDs: certificates use opaque public IDs like `ZD-7K2M-Q9XH-4TBD-R8WN`. Courses and assessments use string `key`s. Database ids are never exposed for certificates. No pagination exists yet (lists are small); it will be added before lists grow, with notice.
+- IDs: certificates use opaque public IDs like `ZD-7K2M-Q9XH-4TBD-R8WN`. Courses and assessments use string `key`s. Database ids are never exposed for certificates. Lists that can grow (notifications, community, admin lists, audit log) are paginated with `?page=` and `?per_page=` (max 50) and answer `{"data": [...], "meta": {"page", "per_page", "total", "last_page"}}`. Small fixed lists (courses, saves, missions) are plain arrays.
 - Clients can never send scores, ranks, certificate status or promotion data; any such field is ignored.
 
 ## Academy rules in one place
@@ -81,9 +81,8 @@ Body: `{"answers": {"<question id>": <value>}}` (value: option index as string, 
 ### Admin
 `revoke` body `{"reason": "3-250 chars"}` returns the verify-shape body; `reissue` returns `201` verify-shape for the new certificate (old becomes `superseded`; a revoked certificate cannot be reissued). Every admin action is written to the audit log.
 
-## Disabled by default: game/career
-`GET /career`, `POST /career/promote`, `POST /game/attempts`, `POST /game/attempts/{id}/submit` exist only when `ZERODAY_GAME_API_ENABLED=true` and need the deferred .NET verifier. Their schemas are in `ARCHIVE-API-ORIGINAL.md` (use the new paths). Do not integrate yet.
-
+## Game and career (needs the .NET verifier)
+On by default (`ZERODAY_GAME_API_ENABLED=true`). Full details are in "Stage 4" below and in `docs/GAME-INTEGRATION.md`.
 
 ## Academy, achievements and portfolio (added in Stage 3)
 All examples fictional. Standard error shape applies; `403` not enrolled or lessons incomplete, `404` unknown or unpublished, `409` locked lesson, `422` rule violation.
@@ -108,3 +107,32 @@ Idempotent; the first completion time is kept. `200 {"status":"completed","enrol
 
 ### GET /portfolio/{slug} (public)
 `200 {"portfolio": {"name","bio","country_code","certificates":[{"id","programme","skills","issued_at"}],"completed_programmes":["..."],"achievements":[{"key","title","awarded_at"}],"disclaimer"}}`. `404` when the slug is unknown **or** the owner has set the portfolio to private (the two cannot be told apart). The slug is an opaque 12-character address created the first time the owner makes the portfolio public (`PATCH /profile {"portfolio_visibility":"public"}`; the address is returned as `user.profile.portfolio_path`). Email, account ids, attempts and scores are never included.
+
+
+## Stage 4: verification, social sign-in, PDF, notifications, community, saves, career, staff
+Same conventions. `403` also means "verify your email first" where noted. `503` means the game service (the .NET verifier) is not available; nothing else is affected.
+
+### Email verification
+Registration sends a signed link (`/email/verify/{id}/{hash}`, valid 60 minutes; opening it on any device verifies the address). `POST /auth/email/resend` (token, 3/min) sends another: `202`, or `200` if already verified. User objects now include `"email_verified": bool`. Verification is required to: take a **final** assessment, post in the community, and make a portfolio public (each returns `403` with a plain message otherwise).
+
+### Social sign-in (Google, Facebook)
+`GET /auth/social/providers` (public) lists the configured providers (empty until credentials are set). `POST /auth/social/{provider}` body `{"access_token", "device_name"?}` (10/min): the app obtains the provider token itself and exchanges it for a ZERO//DAY token: `200` (existing) or `201` (new account) `{"token", "user", "created"}`. `404` if the provider is not configured; `401` if the provider rejects the token; `422` if an account with that email exists and the provider did not verify the address (the person must sign in with their password and link from their profile). `POST /profile/social/{provider}` `{"access_token"}` links to the signed-in account; `DELETE /profile/social/{provider}` unlinks (refused if it would leave no way to sign in). Provider tokens are never stored. Browsers use `/auth/{provider}/redirect`.
+
+### GET /certificates/{publicId}/pdf (token, holder only, 20/min)
+`200 application/pdf` (A4 landscape, QR code to the public verification page) for the holder's own **active** certificate. `404` if not yours, `409` if revoked/superseded/failed integrity. `GET /certificates` now also returns `page_url` and `pdf_url` (null unless active). The PDF is a convenience copy; the QR leads to the server's verification, which is the proof.
+
+### Notifications (token)
+`GET /notifications?unread=1&page=&per_page=` returns the pagination envelope plus `"unread_count"`; items `{"id","type","title","body","data","read","created_at"}`. `POST /notifications/{id}/read` (404 if not yours), `POST /notifications/read-all`. Created by the server for certificates, achievements, promotions, moderation and staff announcements. Types: `certificate`, `achievement`, `promotion`, `moderation`, `announcement`.
+
+### Community (token)
+Plain text only (markup is stripped; render as text). `GET /community/posts` (topics, paginated, each with `reply_count`), `GET /community/posts/{id}` (`{"post","replies"}`), `POST /community/posts` `{"title" 3-120,"body" 2-2000}` (10/min, verified email), `POST /community/posts/{id}/replies` `{"body"}` (20/min), `DELETE /community/posts/{id}` (own post), `POST /community/posts/{id}/report` `{"reason"}` (`202`; three different reporters auto-hide a post until a moderator reviews it). 50 posts per account per day.
+
+### Cloud saves (token; works without the verifier)
+`GET /game/saves` (list, no payloads), `GET /game/saves/{slot}`, `PUT /game/saves/{slot}` `{"payload": "<JSON object as a string, max 256 KB>", "base_version"?, "device_name"?}`, `DELETE /game/saves/{slot}`. Slots match `[a-z0-9_-]{1,24}`, five per account. The server assigns `version` (1, 2, 3...). **Conflict rule:** to overwrite an existing save you must send the `base_version` you last downloaded; if it is not the current one the answer is `409` and the client must download, merge and retry. A save is client state only: it can never change rank, score, balance or certificates.
+
+### Career and missions (token; need the verifier except where noted)
+`GET /career` (verifier's career view plus `ladder` [ranks with salary and requirement text] and `history`), `GET /career/salary` (`salary_records`, `promotions`), `POST /career/promote` (10/min; the verifier decides eligibility), `GET /game/missions` (no verifier needed: M01-M06 with this player's server-recorded `passed`, `best_score`, `attempts`), `POST /game/attempts`, `POST /game/attempts/{id}/submit` (schemas in `ARCHIVE-API-ORIGINAL.md`, new paths). Ranks, salary records and mission results are written only from verifier answers.
+
+### Staff area (token + role/permission)
+`/admin/*` needs any staff role, then a specific permission. Roles: `admin` (all), `moderator` (`community.moderate`), `content-editor` (`content.manage`), `auditor` (`audit.view`). Permissions: `users.manage`, `content.manage`, `certificates.manage`, `community.moderate`, `audit.view`, `notifications.broadcast`.
+`GET /admin/stats`; `GET /admin/users?q=` and `GET /admin/roles` (`users.manage`); `PUT /admin/users/{id}/roles` `{"roles": ["moderator"]}` (cannot remove your own admin role or the last admin); `GET /admin/courses`, `PUT /admin/courses/{key}/published` `{"published": true}` (a course with no lessons cannot be published) (`content.manage`); `GET /admin/certificates?q=`, `POST /admin/certificates/{id}/revoke|reissue` (`certificates.manage`); `GET /admin/audit-log` (**now paginated**; was `{"entries"}`) (`audit.view`); `POST /admin/notifications/broadcast` `{"title","body"}` (5/min); `GET /admin/community/reports`, `POST /admin/community/reports/{id}/resolve` `{"outcome":"actioned|dismissed"}`, `PUT /admin/community/posts/{id}/status` `{"status":"visible|hidden","reason"?}` (`community.moderate`). Every action is audit-logged. The first administrator is created on the server with `php artisan zeroday:make-admin you@example.com`.

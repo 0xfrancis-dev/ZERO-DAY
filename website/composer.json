@@ -9,7 +9,8 @@
         "ext-sodium": "*",
         "inertiajs/inertia-laravel": "^2.0",
         "laravel/framework": "^12.0 || ^13.0",
-        "laravel/sanctum": "^4.0"
+        "laravel/sanctum": "^4.0",
+        "laravel/socialite": "^5.16"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

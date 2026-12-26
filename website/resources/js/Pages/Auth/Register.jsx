@@ -1,8 +1,9 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import SiteLayout from '../../Layouts/SiteLayout';
 import Field from '../../Components/Field';
+import SocialButtons from '../../Components/Social';
 
-export default function Register() {
+export default function Register({ providers = [] }) {
     const { data, setData, post, processing, errors, reset } = useForm({ name: '', email: '', password: '', password_confirmation: '' });
     const submit = (e) => { e.preventDefault(); post('/register', { onFinish: () => reset('password', 'password_confirmation') }); };
     return (
@@ -20,6 +21,7 @@ export default function Register() {
                         {processing ? 'Creating account…' : 'Create account'}
                     </button>
                 </form>
+                <SocialButtons providers={providers} />
                 <p className="mt-4 text-sm text-muted">Already registered? <Link href="/login" className="text-cyan hover:underline">Sign in</Link></p>
             </section>
         </SiteLayout>

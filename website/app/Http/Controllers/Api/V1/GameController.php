@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Game\VerifierException;
 use App\Domain\RuleViolation;
 use App\Http\Controllers\Controller;
 use App\Services\GameService;
@@ -21,6 +22,17 @@ class GameController extends Controller
     public function career(Request $request): JsonResponse
     {
         return $this->guard(fn () => $this->game->career($request->user()));
+    }
+
+    /** Server-recorded mission results plus the fictional ladder and pay history. Nothing here is writable by clients. */
+    public function missions(Request $request): JsonResponse
+    {
+        return $this->guard(fn () => ['missions' => $this->game->missions($request->user())]);
+    }
+
+    public function salary(Request $request): JsonResponse
+    {
+        return $this->guard(fn () => ['salary_records' => $this->game->salaryRecords($request->user()), 'promotions' => $this->game->history($request->user())]);
     }
 
     public function start(Request $request): JsonResponse
@@ -65,6 +77,10 @@ class GameController extends Controller
             $body = $fn();
         } catch (RuleViolation $e) {
             return response()->json(['message' => $e->getMessage()], 422);
+        } catch (VerifierException $e) {
+            // The game logic service is down or missing. Say so plainly; never invent a result.
+            report($e);
+            return response()->json(['message' => 'The game service is unavailable right now. Please try again shortly.'], 503);
         }
         if ($acceptedFlag && !($body['accepted'] ?? false)) {
             return response()->json(['message' => $body['error'] ?? 'Rejected.'], 422);

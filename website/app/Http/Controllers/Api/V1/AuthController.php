@@ -29,6 +29,11 @@ class AuthController extends Controller
 
         $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => Hash::make($data['password'])]);
         AuditLog::record($user->id, 'auth.register', 'user', (string) $user->id);
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e); // a mail outage must not stop someone registering; they can request the email again
+        }
 
         return response()->json(['token' => $user->createToken($data['device_name'] ?? 'client')->plainTextToken, 'user' => $this->publicUser($user)], 201);
     }
@@ -87,6 +92,17 @@ class AuthController extends Controller
         return response()->json(['message' => 'Password changed. Sign in again on every device.']);
     }
 
+    /** Sends a fresh verification email. Always 202 (or 200 if already verified); rate-limited by the route. */
+    public function resendVerification(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if ($user->hasVerifiedEmail()) {
+            return response()->json(['message' => 'Your email address is already verified.']);
+        }
+        $user->sendEmailVerificationNotification();
+        return response()->json(['message' => 'Verification email sent.'], 202);
+    }
+
     /** Update the signed-in user's own display name and optional profile fields. Email, password and admin status never change here. */
     public function updateProfile(UpdateProfileRequest $request, ProfileService $profiles): JsonResponse
     {
@@ -97,6 +113,6 @@ class AuthController extends Controller
     /** @return array<string,mixed> */
     private function publicUser(User $user): array
     {
-        return ['name' => $user->name, 'email' => $user->email, 'is_admin' => (bool) $user->is_admin];
+        return ['name' => $user->name, 'email' => $user->email, 'email_verified' => $user->hasVerifiedEmail(), 'is_admin' => (bool) $user->is_admin];
     }
 }

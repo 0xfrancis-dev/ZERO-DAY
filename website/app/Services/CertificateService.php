@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Domain\Certificates\CertificatePdf;
 use App\Domain\Certificates\CertificateSigner;
 use App\Domain\Certificates\PublicIdGenerator;
+use App\Domain\Certificates\QrCode;
 use App\Domain\RuleViolation;
 use App\Models\AuditLog;
 use App\Models\Certificate;
@@ -104,6 +106,31 @@ class CertificateService
         return $body;
     }
 
+    /** The public page a QR code points to. */
+    public function verifyUrl(string $publicId): string
+    {
+        return url('/verify/' . $publicId);
+    }
+
+    /**
+     * A printable PDF of an ACTIVE, untampered certificate. The PDF is a convenience copy: anyone checking it scans the
+     * QR code, and the server re-verifies the signature, so an edited PDF proves nothing.
+     */
+    public function pdf(Certificate $c): string
+    {
+        if (!$this->signer->verify($this->signedFields($c), $c->signature)) {
+            throw new RuleViolation('This certificate failed its integrity check and cannot be downloaded.', 409);
+        }
+        if ($c->status !== 'active') {
+            throw new RuleViolation('Only an active certificate can be downloaded (this one is ' . $c->status . ').', 409);
+        }
+        $url = $this->verifyUrl($c->public_id);
+        return CertificatePdf::render([
+            'id' => $c->public_id, 'holder' => $c->holder_name, 'title' => $c->title, 'skills' => array_values($c->skills ?? []),
+            'issued_at' => $c->issued_at->format('Y-m-d'), 'issuer' => $c->issuer, 'version' => (int) $c->version,
+        ], $url, QrCode::encode($url), (string) config('zeroday.disclaimer'));
+    }
+
     /** @return list<string> programme keys the user currently holds (the server's answer for promotions) */
     public function activeProgrammeKeys(User $user): array
     {
@@ -125,6 +152,7 @@ class CertificateService
             'version' => $version, 'status' => 'active', 'replaces_id' => $replacesId, 'signature' => $this->signer->sign($fields),
         ]);
         AuditLog::record(null, 'certificate.issue', 'certificate', $publicId, ['user_id' => $user->id, 'programme' => $programmeKey, 'version' => $version]);
+        app(NotificationService::class)->send($user, 'certificate', 'Certificate issued: ' . $title, 'Your ZERO//DAY certificate is ready to download and share.', ['certificate_id' => $publicId]);
         return $cert;
     }
 

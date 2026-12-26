@@ -1,8 +1,9 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import SiteLayout from '../../Layouts/SiteLayout';
 import Field from '../../Components/Field';
+import SocialButtons from '../../Components/Social';
 
-export default function Login() {
+export default function Login({ providers = [] }) {
     const { flash } = usePage().props;
     const { data, setData, post, processing, errors, reset } = useForm({ email: '', password: '', remember: false });
     const submit = (e) => { e.preventDefault(); post('/login', { onFinish: () => reset('password') }); };
@@ -23,6 +24,7 @@ export default function Login() {
                         {processing ? 'Signing in…' : 'Sign in'}
                     </button>
                 </form>
+                <SocialButtons providers={providers} />
                 <p className="mt-4 text-sm text-muted"><Link href="/forgot-password" className="text-cyan hover:underline">Forgot your password?</Link></p>
                 <p className="mt-2 text-sm text-muted">No account? <Link href="/register" className="text-cyan hover:underline">Create one</Link></p>
             </section>

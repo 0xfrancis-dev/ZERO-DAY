@@ -12,8 +12,8 @@ return [
         'secret' => env('ZERODAY_CERT_SECRET_KEY'), // keep ONLY on the issuing server; never commit
     ],
 
-    // Owner decision: the .NET verifier integration is deferred. Game/career routes (routes/game.php) stay off until enabled.
-    'game_api_enabled' => (bool) env('ZERODAY_GAME_API_ENABLED', false),
+    // Owner decision 2026-12-25: the .NET verifier integration is now in scope. Set false to switch the game/career routes off.
+    'game_api_enabled' => (bool) env('ZERODAY_GAME_API_ENABLED', true),
 
     'verifier' => [
         // Pipe-separated so it stays a plain env value, e.g. "dotnet|/opt/zeroday/ZeroDay.Verifier.dll"

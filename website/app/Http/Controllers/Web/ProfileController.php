@@ -14,7 +14,12 @@ class ProfileController extends Controller
 {
     public function edit(Request $request, ProfileService $profiles): Response
     {
-        return Inertia::render('Profile', ['profile' => $profiles->present($request->user())]);
+        $user = $request->user();
+        $social = app(\App\Services\SocialAuthService::class);
+        return Inertia::render('Profile', [
+            'profile' => $profiles->present($user),
+            'social' => ['available' => $social->enabled(), 'linked' => $user->socialAccounts()->pluck('provider')->all()],
+        ]);
     }
 
     public function update(UpdateProfileRequest $request, ProfileService $profiles): RedirectResponse

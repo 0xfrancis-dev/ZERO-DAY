@@ -46,3 +46,7 @@ With the flag off these endpoints return 404, and nothing else in the applicatio
 10. **`user_achievements`** is a new join table that the contract does not name; it is needed to record who holds which achievement. Proposed for the contract's table list.
 11. **`user_profiles.portfolio_slug`** (opaque public address) and **`assessments.kind` / `course_module_id`** were added beyond the contract's table list, as approved in the Academy schema proposal.
 12. **Promotion requirements** can be expressed from Academy data (course completed, certificate held) but the `promotion_requirements` table and career endpoints are not implemented; they depend on the deferred game integration.
+13. **Stage 4 additions (proposed for approval, contract not edited):** `/notifications`, `/community` (contract groups, now implemented); `game/saves` (cloud saves, under `/game`), `game/missions`, `career/salary`; `auth/email/resend`, `auth/social/*`, `profile/social/*`; `certificates/{id}/pdf`; staff routes under `/admin/*` (not a contract group).
+14. **New tables beyond the contract list:** `role_user`, `permission_role` (join tables for roles/permissions), `user_achievements`. Contract tables still not built: `story_decisions`, `portfolio_projects`, `user_skills`, `certificate_verifications` (verification is stateless and recomputed; no log table).
+15. **Changed response:** `GET /admin/audit-log` is now paginated (`{data, meta}`) instead of `{entries}`.
+16. **Game routes are now on by default** (owner decision 2026-12-25); cloud saves are outside the verifier-gated file.

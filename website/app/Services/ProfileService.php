@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Domain\RuleViolation;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\UserProfile;
@@ -29,6 +30,9 @@ class ProfileService
      */
     public function update(User $user, array $data): User
     {
+        if (($data['portfolio_visibility'] ?? null) === 'public' && !$user->hasVerifiedEmail()) {
+            throw new RuleViolation('Verify your email address before making your portfolio public.', 403);
+        }
         DB::transaction(function () use ($user, $data): void {
             if (array_key_exists('name', $data)) {
                 $user->update(['name' => $data['name']]);

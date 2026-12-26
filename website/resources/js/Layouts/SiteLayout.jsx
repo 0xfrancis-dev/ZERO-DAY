@@ -14,6 +14,9 @@ export default function SiteLayout({ children }) {
                             <>
                                 <Link className="hover:text-cyan" href="/academy">Academy</Link>
                                 <Link className="hover:text-cyan" href="/certificates">Certificates</Link>
+                                <Link className="hover:text-cyan" href="/community">Community</Link>
+                                <Link className="hover:text-cyan" href="/notifications" aria-label={`Notifications${auth.user.unread ? `, ${auth.user.unread} unread` : ''}`}>Notifications{auth.user.unread > 0 && <span className="ml-1 rounded-full bg-cyan px-1.5 text-xs font-semibold text-ink">{auth.user.unread}</span>}</Link>
+                                {auth.user.is_staff && <Link className="hover:text-cyan" href="/admin">Admin</Link>}
                                 <Link className="hover:text-cyan" href="/dashboard">Dashboard</Link>
                                 <Link className="hover:text-cyan" href="/profile">Profile</Link>
                                 <button type="button" onClick={() => router.post('/logout')} className="hover:text-cyan">Sign out</button>
@@ -27,6 +30,11 @@ export default function SiteLayout({ children }) {
                     </nav>
                 </div>
             </header>
+            {auth.user && !auth.user.email_verified && (
+                <p role="note" className="border-b border-warn/30 bg-warn/5 px-4 py-2 text-center text-sm text-warn">
+                    Please verify your email address (check your inbox). <button type="button" className="underline" onClick={() => router.post('/email/verification-notification')}>Resend</button>
+                </p>
+            )}
             <main id="main">{children}</main>
             <footer className="border-t border-line">
                 <p className="mx-auto max-w-5xl px-4 py-6 text-xs text-muted">

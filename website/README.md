@@ -35,7 +35,10 @@ php tests/Domain/run.php   # dependency-free domain and content tests (no Compos
 php artisan test           # Laravel feature tests (need composer install)
 npm run build              # production frontend build
 ```
-The .NET verifier round-trip test is skipped unless `ZERODAY_VERIFIER_DLL` points to a built verifier (game integration is deferred).
+The .NET verifier round-trip test is skipped unless `ZERODAY_VERIFIER_DLL` points to a built verifier.
+
+## First administrator, social sign-in, game
+`php artisan zeroday:make-admin you@example.com` (after registering that account). Social sign-in stays off until `GOOGLE_*`/`FACEBOOK_*` values are set in `.env`. The game and career endpoints need the .NET verifier: see `docs/GAME-INTEGRATION.md`.
 
 ## Content and review
 Lesson text and questions live in `database/seeders/Content/`. They are **drafts** until a qualified person reviews them; the site shows a notice until `ZERODAY_CONTENT_REVIEWED=true` in `.env`. Re-running `php artisan db:seed` is safe: it updates content in place and never touches users, progress, attempts or certificates.
@@ -45,7 +48,7 @@ Password-reset emails are written to `storage/logs/laravel.log` while `MAIL_MAIL
 ## Layout
 - `app/Domain` framework-free code (certificate signing, public IDs, assessment scoring, verifier client).
 - `app/Services`, `app/Http/Controllers/Api/V1`, `app/Models`, `database/`, `routes/api.php` the API.
-- `routes/game.php` isolated game/career routes, off unless `ZERODAY_GAME_API_ENABLED=true`.
+- `routes/game.php` game/career routes (on by default; need the .NET verifier, 503 if absent).
 - `resources/js` React + Inertia pages (`Pages/Home.jsx`), `resources/css/app.css` design tokens.
 - `docs/ROUTE-MAPPING.md` archive-to-contract route map, gaps and proposals. `docs/ARCHIVE-API-ORIGINAL.md` the original archive API notes.
 

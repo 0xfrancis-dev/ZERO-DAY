@@ -185,6 +185,10 @@ class AcademyService
     /** The gate in front of every assessment (config zeroday.require_lessons_for_assessment). */
     public function assertCanAttempt(User $user, Assessment $assessment): void
     {
+        // A certificate must go to someone we can reach, so the final assessment needs a verified email address.
+        if ($assessment->kind === 'final' && !$user->hasVerifiedEmail()) {
+            throw new RuleViolation('Verify your email address before taking a final assessment.', 403);
+        }
         if (!config('zeroday.require_lessons_for_assessment')) {
             return;
         }

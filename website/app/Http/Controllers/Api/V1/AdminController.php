@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\RuleViolation;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Models\Certificate;
 use App\Services\CertificateService;
 use Illuminate\Http\JsonResponse;
@@ -34,11 +33,5 @@ class AdminController extends Controller
             return response()->json(['message' => $e->getMessage()], 422);
         }
         return response()->json($service->verify($new->public_id), 201);
-    }
-
-    public function auditLog(Request $request): JsonResponse
-    {
-        $rows = AuditLog::orderByDesc('id')->limit(min(200, max(1, (int) $request->query('limit', 50))))->get();
-        return response()->json(['entries' => $rows]);
     }
 }

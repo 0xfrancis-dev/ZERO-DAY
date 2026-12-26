@@ -14,6 +14,12 @@ require __DIR__ . '/../../app/Domain/Certificates/PublicIdGenerator.php';
 require __DIR__ . '/../../app/Domain/Academy/AssessmentScorer.php';
 require __DIR__ . '/../../app/Domain/Academy/ProgressCalculator.php';
 require __DIR__ . '/../../app/Domain/Academy/AchievementRules.php';
+require __DIR__ . '/../../app/Domain/Certificates/QrCode.php';
+require __DIR__ . '/../../app/Domain/Certificates/CertificatePdf.php';
+require __DIR__ . '/../../app/Domain/Auth/SocialLinkPolicy.php';
+require __DIR__ . '/../../app/Domain/Community/PostSanitizer.php';
+require __DIR__ . '/../../app/Domain/RuleViolation.php';
+require __DIR__ . '/../../app/Domain/Game/CloudSavePolicy.php';
 require __DIR__ . '/../../app/Domain/Game/VerifierException.php';
 require __DIR__ . '/../../app/Domain/Game/VerifierClient.php';
 
@@ -22,6 +28,12 @@ use App\Domain\Academy\ProgressCalculator;
 use App\Domain\Academy\AchievementRules;
 use App\Domain\Certificates\CertificateSigner;
 use App\Domain\Certificates\PublicIdGenerator;
+use App\Domain\Auth\SocialLinkPolicy;
+use App\Domain\Certificates\CertificatePdf;
+use App\Domain\Certificates\QrCode;
+use App\Domain\Community\PostSanitizer;
+use App\Domain\Game\CloudSavePolicy;
+use App\Domain\RuleViolation;
 use App\Domain\Game\VerifierClient;
 use App\Domain\Game\VerifierException;
 
@@ -238,6 +250,65 @@ check(AchievementRules::isMet('certificate_earned', ['count' => 1], $some) && !A
 check(!AchievementRules::isMet('any_course_completed', [], $none) && AchievementRules::isMet('any_course_completed', [], $some), 'achievements: any course completed');
 check(!AchievementRules::isMet('invented_rule', [], $some) && !AchievementRules::isMet('course_completed', [], $some), 'achievements: unknown rules and missing parameters never award');
 check(AchievementRules::isMet('lessons_completed', ['count' => 0], ['lessons_completed' => 1, 'completed_courses' => [], 'active_certificates' => 0]) && !AchievementRules::isMet('lessons_completed', ['count' => 0], $none), 'achievements: a zero threshold still needs at least one lesson');
+
+// ---------- QR code ----------
+$qrUrl = 'https://zeroday.example/verify/ZD-7K2M-Q9XH-4TBD-R8WN';
+$qr = QrCode::encode($qrUrl);
+check(count($qr) === 33 && count($qr[0]) === 33, 'QR: the verification URL fits version 4 (33x33 modules)');
+$finder = static function (array $m, int $r, int $c): bool {
+    for ($y = 0; $y < 7; $y++) { for ($x = 0; $x < 7; $x++) {
+        $d = max(abs($x - 3), abs($y - 3)); if ($m[$r + $y][$c + $x] !== ($d !== 2)) return false; } }
+    return true;
+};
+check($finder($qr, 0, 0) && $finder($qr, 0, 26) && $finder($qr, 26, 0), 'QR: three finder patterns are in place');
+check($qr[6][8] === true && $qr[8][6] === true && $qr[7][6] === false, 'QR: timing pattern runs through the format area (regression for a real bug)');
+// Golden hash of a matrix that was DECODED back to the URL with OpenCV's QR reader when this test was written.
+check(hash('sha256', json_encode($qr)) === '0b33ecb099ad75d620eaab9e75ed25e1a6c82b44e812a4cfa5658acf674383fe', 'QR: matrix identical to the one verified by an independent decoder');
+check(QrCode::encode($qrUrl) === $qr, 'QR: encoding is deterministic');
+check(count(QrCode::encode(str_repeat('a', 213))) === 57, 'QR: 213 bytes fit version 10');
+check(throws(fn () => QrCode::encode(str_repeat('a', 214)), InvalidArgumentException::class), 'QR: oversized text is refused, not truncated');
+
+// ---------- certificate PDF ----------
+$pdf = CertificatePdf::render(['id' => 'ZD-7K2M-Q9XH-4TBD-R8WN', 'holder' => 'Ada (Obi) \\ Test', 'title' => 'Cybersecurity Foundations', 'skills' => ['A', 'B'],
+    'issued_at' => '2026-12-26', 'issuer' => 'ZERO//DAY Academy', 'version' => 1], $qrUrl, $qr, 'Not an accredited qualification.');
+check(str_starts_with($pdf, '%PDF-1.4') && str_ends_with(trim($pdf), '%%EOF'), 'PDF: header and trailer present');
+check(str_contains($pdf, 'Ada \\(Obi\\) \\\\ Test'), 'PDF: parentheses and backslashes in names are escaped');
+preg_match('/startxref\n(\d+)\n/', $pdf, $mm);
+check(isset($mm[1]) && substr($pdf, (int) $mm[1], 4) === 'xref', 'PDF: startxref points at the xref table');
+check(str_contains($pdf, 'Not an accredited qualification.') && str_contains($pdf, 'ZD-7K2M-Q9XH-4TBD-R8WN'), 'PDF: disclaimer and certificate id are printed');
+if (is_file('/usr/bin/qpdf')) {
+    $tmp = tempnam(sys_get_temp_dir(), 'zdpdf'); file_put_contents($tmp, $pdf);
+    exec('/usr/bin/qpdf --check ' . escapeshellarg($tmp) . ' 2>&1', $out, $code); @unlink($tmp);
+    check($code === 0, 'PDF: qpdf structural check passes');
+} else { echo "  SKIP  PDF: qpdf not installed\n"; }
+
+// ---------- social sign-in linking policy ----------
+check(SocialLinkPolicy::decide(true, true, true, false) === SocialLinkPolicy::LOGIN, 'Social: already-linked identity signs in');
+check(SocialLinkPolicy::decide(false, true, true, true) === SocialLinkPolicy::LINK_AND_LOGIN, 'Social: provider-verified email links to the existing account');
+check(SocialLinkPolicy::decide(false, true, true, false) === SocialLinkPolicy::REFUSE_UNVERIFIED, 'Social: UNVERIFIED email never takes over an existing account');
+check(SocialLinkPolicy::decide(false, true, false, false) === SocialLinkPolicy::CREATE, 'Social: new email creates an account');
+check(SocialLinkPolicy::decide(false, false, false, false) === SocialLinkPolicy::REFUSE_NO_EMAIL, 'Social: no email is refused');
+
+// ---------- cloud saves ----------
+check(CloudSavePolicy::nextVersion(null, null) === 1 && CloudSavePolicy::nextVersion(null, 0) === 1, 'Saves: first upload gets version 1');
+check(CloudSavePolicy::nextVersion(3, 3) === 4, 'Saves: up-to-date upload bumps the version');
+$conflict = null; try { CloudSavePolicy::nextVersion(3, 2); } catch (RuleViolation $e) { $conflict = $e->status; }
+check($conflict === 409, 'Saves: stale upload is a 409 conflict');
+$conflict = null; try { CloudSavePolicy::nextVersion(3, null); } catch (RuleViolation $e) { $conflict = $e->status; }
+check($conflict === 409, 'Saves: upload without a base version over an existing save is a 409');
+check(throws(fn () => CloudSavePolicy::assertValidPayload('not json'), RuleViolation::class), 'Saves: non-JSON payload refused');
+check(throws(fn () => CloudSavePolicy::assertValidPayload(str_repeat('a', CloudSavePolicy::MAX_BYTES + 1)), RuleViolation::class), 'Saves: oversized payload refused');
+check(CloudSavePolicy::assertValidPayload('{"a":1}') === null, 'Saves: small JSON object accepted');
+
+// ---------- community text ----------
+check(PostSanitizer::clean("  <script>alert(1)</script>Hello <b>there</b>\r\n\r\n\r\n\r\nbye  ") === "alert(1)Hello there\n\nbye", 'Community: markup stripped, blank lines collapsed');
+check(PostSanitizer::clean("a\x00b\x07c") === 'abc', 'Community: control characters removed');
+
+// ---------- career ladder content ----------
+$ladder = require __DIR__ . '/../../database/seeders/Content/career-ladder.php';
+$sal = array_column($ladder, 'salary');
+check(count($ladder) === 6 && $sal === [1800, 2600, 3500, 4800, 6200, 8000], 'Career: six ranks with rising fictional salaries');
+check(array_column($ladder, 'index') === [0, 1, 2, 3, 4, 5] && $ladder[0]['requirements'] === [], 'Career: indexes are 0-5 and the first rank needs nothing');
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

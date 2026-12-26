@@ -33,6 +33,7 @@ class AchievementService
             if ($row->wasRecentlyCreated) {
                 AuditLog::record($user->id, 'achievement.awarded', 'achievement', $a->key);
                 $new[] = $a->key;
+                app(NotificationService::class)->send($user, 'achievement', 'Achievement unlocked: ' . $a->title, $a->description, ['achievement' => $a->key]);
             }
         }
         return $new;
