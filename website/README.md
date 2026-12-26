@@ -7,7 +7,7 @@ Laravel + Inertia + React + Tailwind CSS + Vite + SQLite. Laravel is the authori
 > See `STATUS.md` for exactly what has and has not been checked.
 
 ## Requirements
-PHP 8.3+ with `sodium`, `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`; Composer; Node.js LTS + npm. No Docker, WSL or database server.
+PHP 8.2+ (8.3 also fine) with `sodium`, `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`; Composer; Node.js LTS + npm. No Docker, WSL or database server.
 On Windows keep the project in a short plain path such as `C:\dev\zeroday` (not Downloads/OneDrive, no spaces or brackets), and enable the extensions above in `php.ini` (`php -m` to check).
 
 ## Setup (PowerShell, from this `website` folder)
@@ -44,6 +44,10 @@ The .NET verifier round-trip test is skipped unless `ZERODAY_VERIFIER_DLL` point
 Lesson text and questions live in `database/seeders/Content/`. They are **drafts** until a qualified person reviews them; the site shows a notice until `ZERODAY_CONTENT_REVIEWED=true` in `.env`. Re-running `php artisan db:seed` is safe: it updates content in place and never touches users, progress, attempts or certificates.
 Academy switches in `.env`: `ZERODAY_REQUIRE_LESSONS` (default true: lessons before the final assessment) and `ZERODAY_SEQUENTIAL_LESSONS` (default false).
 Password-reset emails are written to `storage/logs/laravel.log` while `MAIL_MAILER=log`; configure real SMTP before going public.
+
+## Windows / XAMPP setup notes
+- XAMPP ships PHP with `sodium` switched off. Open the `php.ini` that `php --ini` prints, remove the `;` before `extension=sodium` (also check `extension=pdo_sqlite`, `extension=sqlite3`, `extension=mbstring`, `extension=openssl`, `extension=fileinfo`, `extension=zip`), save, then confirm with `php -m | findstr sodium`. Sodium signs the certificates, so it is required (do not bypass it with `--ignore-platform-req`).
+- Run the setup commands one at a time and stop at the first error: if `composer install` fails, nothing after it can work (every later `php artisan` error is just the missing `vendor` folder).
 
 ## Layout
 - `app/Domain` framework-free code (certificate signing, public IDs, assessment scoring, verifier client).

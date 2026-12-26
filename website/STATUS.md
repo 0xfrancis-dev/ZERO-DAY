@@ -32,7 +32,7 @@ Branch `website`. Updated 2026-12-26. Legend: **checked** = verified in the auth
 - Email verification and reset use Laravel's default emails (log mailer until SMTP is configured).
 - No security review. Rate limits are per-route defaults; account lockout and 2FA are not implemented.
 - Portfolio projects and `user_skills` tables from the contract are not built.
-- `composer.json` constraints (Laravel 12/13, Sanctum 4, Inertia 2, Socialite 5.16) are unresolved guesses.
+- `composer.json` constraints (PHP ^8.2, Laravel 12, Sanctum 4, Inertia 2, Socialite 5.16) are still unresolved guesses: the first real `composer install` on 2026-12-26 failed on PHP version and sodium (fixed), and has not yet resolved packages.
 - Six further planned programmes are catalogued as unpublished placeholders.
 
 ## Contract notes needing your approval
