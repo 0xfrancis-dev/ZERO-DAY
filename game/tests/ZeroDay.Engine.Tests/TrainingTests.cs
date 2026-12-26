@@ -8,6 +8,7 @@ namespace ZeroDay.Engine.Tests
             RunVaultTests();
             RunContentTests();
             RunAudioTests();
+            RunFrontEndTests();
         }
     }
 }

@@ -36,3 +36,10 @@ Lab lessons are local practice (not Academy, not certificates, not career). Offi
 
 ## Unity / test info
 Unity target 2021.3.45f2 (not confirmed by a ProjectVersion.txt). No Unity build or test run yet; see `STATUS.md`.
+
+
+## Front end and account screens (added 26 Dec)
+- Sign-in uses `auth/login`. **Registration** now uses `auth/register` with `name`, `email`, `password`, `password_confirmation` and `device_name` (`pc-game`); the returned token is stored encrypted exactly like a sign-in token. Server validation messages are shown to the player (first message).
+- Client-side checks (`FormValidation`, tested) mirror Agent 1's rules for instant feedback only. If the server's rules change, update `FormValidation.cs`.
+- **Social sign-in and password reset are shown as disabled and call nothing.** Proposal for Agent 1/owner: `docs/PROPOSED-AUTH-EXTENSIONS.md` (device-code handoff, `auth/forgot-password`).
+- Server address: the player types it on the sign-in or register screen (https required except localhost). **A default production URL is needed from the owner** so players do not have to type it.

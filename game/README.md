@@ -55,3 +55,6 @@ The terminal never executes host commands and never touches a network. All syste
 
 ## Backend
 See `INTEGRATION-HANDOVER.md`. Do not put secrets in the build; the game stores only a revocable user token.
+
+## Front end, audio and art
+The menu is code-drawn uGUI (`FrontEnd*.cs`, `Ui*.cs`); its flow and validation logic live in the engine and are unit-tested. Music, sounds, voice blips, characters and the city are generated in code; see `docs/ASSET-OVERRIDES.md` to replace them with real recordings and models, and `docs/PROPOSED-AUTH-EXTENSIONS.md` for social sign-in.

@@ -30,6 +30,27 @@ namespace ZeroDay.Game
             set { PlayerPrefs.SetFloat("zd.volume", Mathf.Clamp(value, 0f, 1f)); }
         }
 
+        /// <summary>0..1, scales the background music on top of the master volume. Default 0.7.</summary>
+        public static float MusicVolume
+        {
+            get { return PlayerPrefs.GetFloat("zd.musicVolume", 0.7f); }
+            set { PlayerPrefs.SetFloat("zd.musicVolume", Mathf.Clamp(value, 0f, 1f)); }
+        }
+
+        /// <summary>0..1, scales the character speech blips on top of the master volume. Default 0.8.</summary>
+        public static float VoiceVolume
+        {
+            get { return PlayerPrefs.GetFloat("zd.voiceVolume", 0.8f); }
+            set { PlayerPrefs.SetFloat("zd.voiceVolume", Mathf.Clamp(value, 0f, 1f)); }
+        }
+
+        /// <summary>True once the player has read the first-launch notice (fictional simulation, no host access, certificates are not accreditation).</summary>
+        public static bool NoticeAccepted
+        {
+            get { return PlayerPrefs.GetInt("zd.noticeAccepted", 0) == 1; }
+            set { PlayerPrefs.SetInt("zd.noticeAccepted", value ? 1 : 0); }
+        }
+
         /// <summary>Stops colleague idle animation and screen flicker (accessibility).</summary>
         public static bool ReduceMotion
         {

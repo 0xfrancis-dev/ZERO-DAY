@@ -51,6 +51,7 @@ namespace ZeroDay.Game
         {
             if (!IsOpen) return;
             IsOpen = false;
+            AudioManager.StopSpeech();
             ClosedFrame = Time.frameCount;
             panel.SetActive(false);
             if (Closed != null) Closed();
@@ -91,7 +92,9 @@ namespace ZeroDay.Game
         private void Refresh(bool force = false)
         {
             if (!force && _runner.Version == _lastVersion) return;
+            bool newLine = _runner.Version != _lastVersion;
             _lastVersion = _runner.Version;
+            if (newLine && _runner.IsActive) AudioManager.Speak(_runner.Speaker.Id, _runner.NodeId, _runner.Text);
             bodyText.text = DialogueView.Render(_runner, _selected, true);
         }
     }

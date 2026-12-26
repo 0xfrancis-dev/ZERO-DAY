@@ -100,7 +100,12 @@ namespace ZeroDay.EditorTools
             SocSceneBuilder.Box("PlazaGround", root, new Vector3(-45f, -0.1f, 0f), new Vector3(36f, 0.2f, 54f), outdoor);
             SocSceneBuilder.Box("PlazaPath", root, new Vector3(-40f, 0.005f, 0f), new Vector3(26f, 0.02f, 3f), floor, false);
             // boundary: low walls so the player cannot leave the playable area
-            SocSceneBuilder.Box("PlazaWallW", root, new Vector3(-63f, 1.5f, 0f), new Vector3(0.4f, 3f, 54f), building);
+            // the west wall has an open gate (z -2..2) leading out to the city district
+            SocSceneBuilder.Box("PlazaWallW_N", root, new Vector3(-63f, 1.5f, 14.5f), new Vector3(0.4f, 3f, 25f), building);
+            SocSceneBuilder.Box("PlazaWallW_S", root, new Vector3(-63f, 1.5f, -14.5f), new Vector3(0.4f, 3f, 25f), building);
+            SocSceneBuilder.Box("PlazaGateLintel", root, new Vector3(-63f, 3.4f, 0f), new Vector3(0.6f, 0.8f, 4.4f), accent, false);
+            var city = new GameObject("CityDistrict").AddComponent<CityDistrict>();
+            city.transform.SetParent(root, false);
             SocSceneBuilder.Box("PlazaWallN", root, new Vector3(-45f, 1.5f, 27f), new Vector3(36f, 3f, 0.4f), building);
             SocSceneBuilder.Box("PlazaWallS", root, new Vector3(-45f, 1.5f, -27f), new Vector3(36f, 3f, 0.4f), building);
             SocSceneBuilder.Box("PlazaWallE_N", root, new Vector3(-27.1f, 1.5f, 17.5f), new Vector3(0.4f, 3f, 19f), building);
@@ -159,6 +164,7 @@ namespace ZeroDay.EditorTools
                 Zone("Corridor", new Vector3(-11f, 0f, 0f), new Vector3(8f, 5f, 3f)),
                 Zone("NEXUS Atrium", new Vector3(-21f, 0f, 0f), new Vector3(12f, 5f, 16f)),
                 Zone("NEXUS Plaza", new Vector3(-45f, 0f, 0f), new Vector3(36f, 5f, 54f)),
+                Zone("Downtown District", new Vector3(-133f, 0f, 0f), new Vector3(140f, 5f, 156f)),
             };
         }
 

@@ -162,7 +162,7 @@ namespace ZeroDay.EditorTools
 
             // session + menu
             new GameObject("GameSession").AddComponent<GameSession>();
-            var menu = new GameObject("StartMenu").AddComponent<StartMenu>();
+            var menu = new GameObject("FrontEnd").AddComponent<FrontEnd>();
             menu.player = fpc; menu.terminalUI = termUi; menu.dialogueUI = dlg;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -178,9 +178,9 @@ namespace ZeroDay.EditorTools
             root.transform.position = pos;
             root.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
 
-            Part(PrimitiveType.Capsule, "Body", root.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.55f, 0.5f, 0.55f), shirt);
-            Part(PrimitiveType.Sphere, "Head", root.transform, new Vector3(0f, 1.62f, 0f), new Vector3(0.3f, 0.3f, 0.3f), skin);
-            Part(PrimitiveType.Cube, "Legs", root.transform, new Vector3(0f, 0.22f, 0f), new Vector3(0.34f, 0.44f, 0.22f), Mat("Zd_Dark", new Color(0.04f, 0.05f, 0.07f), null, 0.4f));
+            // the body is built at run time from the character's design (see NpcAvatar and CharacterFactory)
+            var avatar = root.AddComponent<NpcAvatar>();
+            avatar.designId = id; avatar.fallbackShirt = shirt.color; avatar.fallbackSkin = skin.color;
 
             var col = root.AddComponent<CapsuleCollider>();
             col.height = 1.8f; col.radius = 0.32f; col.center = new Vector3(0f, 0.9f, 0f);
