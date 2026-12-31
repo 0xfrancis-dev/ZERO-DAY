@@ -27,5 +27,14 @@ return [
     // Set true only after a qualified reviewer has approved the lesson and question content.
     'content_reviewed' => (bool) env('ZERODAY_CONTENT_REVIEWED', false),
 
+    // Download centre. A button is shown only for a link that is set; empty means "not published yet" (no dead buttons).
+    'downloads' => [
+        'android_apk' => env('ZERODAY_DOWNLOAD_ANDROID_APK'),
+        'android_version' => env('ZERODAY_DOWNLOAD_ANDROID_VERSION'),
+        'windows_game' => env('ZERODAY_DOWNLOAD_WINDOWS_GAME'),
+        'windows_version' => env('ZERODAY_DOWNLOAD_WINDOWS_VERSION'),
+        'ios_url' => env('ZERODAY_DOWNLOAD_IOS_URL'),
+    ],
+
     'assessment_cooldown_seconds' => (int) env('ZERODAY_ASSESSMENT_COOLDOWN', 30),
 ];

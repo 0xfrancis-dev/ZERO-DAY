@@ -91,6 +91,9 @@ Route::middleware('auth')->group(function () {
         Route::post('certificates/{publicId}/reissue', [AdminController::class, 'reissue'])->middleware('permission:certificates.manage');
         Route::get('community', [AdminController::class, 'community'])->middleware('permission:community.moderate');
         Route::post('community/reports/{id}/resolve', [AdminController::class, 'resolveReport'])->whereNumber('id')->middleware('permission:community.moderate');
+        Route::get('integrations', [AdminController::class, 'integrations'])->middleware('permission:settings.manage');
+        Route::put('integrations', [AdminController::class, 'saveIntegrations'])->middleware(['permission:settings.manage', 'throttle:20,1']);
+        Route::post('integrations/test-mail', [AdminController::class, 'testMail'])->middleware(['permission:settings.manage', 'throttle:5,1']);
         Route::get('audit', [AdminController::class, 'audit'])->middleware('permission:audit.view');
         Route::post('broadcast', [AdminController::class, 'broadcast'])->middleware(['permission:notifications.broadcast', 'throttle:5,1']);
     });

@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Integration values saved on the admin page (social keys, SMTP, download links) override .env. Never throws.
+        app(\App\Services\SettingsService::class)->applyToConfig();
+
         // Achievements are awarded only here, on the server, after the event that proves them. Registered explicitly (not auto-discovered).
         Event::listen(LessonCompleted::class, fn (LessonCompleted $e) => app(AchievementService::class)->evaluate($e->enrollment->user));
         Event::listen(CourseCompleted::class, fn (CourseCompleted $e) => app(AchievementService::class)->evaluate($e->enrollment->user));

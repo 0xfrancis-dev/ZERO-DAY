@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Services\CertificateService;
 use App\Services\CommunityService;
 use App\Services\NotificationService;
+use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -75,6 +76,22 @@ class AdminController extends Controller
     public function resolveReport(Request $request, int $id, CommunityService $community): RedirectResponse
     {
         return $this->outcome($this->staff->resolveReport($request, $id, $community), 'Report handled.');
+    }
+
+    public function integrations(SettingsService $settings): Response
+    {
+        return Inertia::render('Admin/Integrations', $this->staff->settings($settings)->getData(true));
+    }
+
+    public function saveIntegrations(Request $request, SettingsService $settings): RedirectResponse
+    {
+        return $this->outcome($this->staff->updateSettings($request, $settings), 'Settings saved.');
+    }
+
+    public function testMail(Request $request): RedirectResponse
+    {
+        $res = $this->staff->testMail($request);
+        return $this->outcome($res, (string) (json_decode((string) $res->getContent(), true)['message'] ?? 'Done.'));
     }
 
     public function audit(Request $request): Response

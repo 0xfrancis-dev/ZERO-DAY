@@ -4,7 +4,7 @@ import Flash from './Flash';
 
 const LINKS = [
     ['/admin', 'Overview', null], ['/admin/users', 'Users', 'users.manage'], ['/admin/courses', 'Courses', 'content.manage'],
-    ['/admin/certificates', 'Certificates', 'certificates.manage'], ['/admin/community', 'Moderation', 'community.moderate'], ['/admin/audit', 'Audit log', 'audit.view'],
+    ['/admin/certificates', 'Certificates', 'certificates.manage'], ['/admin/community', 'Moderation', 'community.moderate'], ['/admin/integrations', 'Integrations', 'settings.manage'], ['/admin/audit', 'Audit log', 'audit.view'],
 ];
 
 /** Staff shell. The server enforces every permission; links are simply not hidden by role here, so a 403 is the honest answer. */

@@ -16,10 +16,11 @@ class RoleSeeder extends Seeder
         'community.moderate' => 'Hide posts and handle reports',
         'audit.view' => 'Read the audit log',
         'notifications.broadcast' => 'Send a notice to all learners',
+        'settings.manage' => 'Enter social-login keys, email settings and download links',
     ];
 
     public const ROLES = [
-        'admin' => ['Administrator', 'Everything, including assigning roles.', ['users.manage', 'content.manage', 'certificates.manage', 'community.moderate', 'audit.view', 'notifications.broadcast']],
+        'admin' => ['Administrator', 'Everything, including assigning roles.', ['users.manage', 'content.manage', 'certificates.manage', 'community.moderate', 'audit.view', 'notifications.broadcast', 'settings.manage']],
         'moderator' => ['Moderator', 'Moderates the community.', ['community.moderate']],
         'content-editor' => ['Content editor', 'Publishes course content.', ['content.manage']],
         'auditor' => ['Auditor', 'Read-only access to the audit log.', ['audit.view']],
