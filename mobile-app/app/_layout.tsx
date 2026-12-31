@@ -72,6 +72,9 @@ function Gate() {
         <Stack.Screen name="achievements" options={{ title: 'Achievements' }} />
         <Stack.Screen name="portfolio" options={{ title: 'Portfolio' }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+        <Stack.Screen name="community/index" options={{ title: 'Community' }} />
+        <Stack.Screen name="community/new" options={{ title: 'New post' }} />
+        <Stack.Screen name="community/[id]" options={{ title: 'Thread' }} />
         <Stack.Screen name="verify" options={{ title: 'Verify certificate' }} />
         <Stack.Screen name="index" options={{ headerShown: false }} />
       </Stack>

@@ -17,11 +17,10 @@ function store(): KeyValueStore & { map: Map<string, string> } {
   };
 }
 
-const ok = (lesson: string): CompleteLessonResponse => ({
-  lesson_key: lesson,
-  completed: true,
-  already_completed: false,
-  progress: { completed_lessons: 1, total_lessons: 2, percent: 50, last_activity_at: null, next_lesson_key: null },
+const ok = (_lesson: string): CompleteLessonResponse => ({
+  status: 'completed',
+  enrollment: { status: 'active', enrolled_at: null, completed_at: null },
+  progress: { required_total: 2, required_done: 1, percent: 50, all_required_done: false, next_lesson_key: null },
 });
 const err = (status: number, kind: ApiError['kind'], ra: number | null = null) => new ApiError(kind, status, `e${status}`, {}, ra);
 
@@ -48,7 +47,8 @@ test('decision table matches the proposal', () => {
   assert.equal(decideAfterError(err(404, 'not_found'), 1).action, 'drop');
   assert.equal(decideAfterError(err(422, 'validation'), 1).action, 'drop');
   assert.deepEqual(decideAfterError(err(429, 'rate_limited', 12), 1), { action: 'retry', delayMs: 12000 });
-  assert.deepEqual(decideAfterError(err(409, 'conflict'), 1), { action: 'retry', delayMs: 1000 });
+  assert.equal(decideAfterError(err(409, 'conflict'), 1).action, 'drop', 'locked lesson is not retried');
+  assert.equal(decideAfterError(err(403, 'forbidden'), 1).action, 'drop', 'not enrolled is not retried');
   assert.deepEqual(decideAfterError(new ApiError('network', 0, 'x'), 1), { action: 'retry', delayMs: 5000 });
   assert.deepEqual(decideAfterError(err(500, 'server'), 2), { action: 'retry', delayMs: 30000 });
   assert.deepEqual(decideAfterError(new ApiError('timeout', 0, 'x'), MAX_ATTEMPTS), { action: 'attention' });

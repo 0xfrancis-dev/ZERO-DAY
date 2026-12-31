@@ -66,6 +66,9 @@ export default function Login() {
         <Link href="/(auth)/register" style={{ color: colors.cyan, fontSize: 16, paddingVertical: space.sm }}>
           Create an account
         </Link>
+        <Link href="/(auth)/forgot" style={{ color: colors.cyan, fontSize: 16, paddingVertical: space.sm }}>
+          Forgot password?
+        </Link>
         <Link href="/verify" style={{ color: colors.cyan, fontSize: 16, paddingVertical: space.sm }}>
           Verify a certificate
         </Link>

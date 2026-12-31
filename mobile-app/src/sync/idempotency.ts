@@ -1,4 +1,4 @@
-/** Idempotency-Key: lowercase UUID v4 (see PROPOSED-CONTRACT-ADDITIONS.md section 5). One key per user action, reused on every retry of it. */
+/** Local queue-item id: lowercase UUID v4. (The server needs no Idempotency-Key header: lesson completion is idempotent.) */
 export const IDEMPOTENCY_KEY_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 interface CryptoLike {

@@ -41,7 +41,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       await running.current.catch(() => null);
     }
     const job = (async () => {
-      const result = await queue.process((item) => services.completeLesson(item.courseKey, item.lessonKey, item.idempotencyKey));
+      const result = await queue.process((item) => services.completeLesson(item.lessonKey));
       setPending(await queue.list());
       if (result.synced.length > 0) setSyncVersion((v) => v + 1);
       if (result.dropped.length > 0) setNotice(`Some offline changes could not be saved: ${result.dropped[0]!.reason}`);

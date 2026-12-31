@@ -2,13 +2,13 @@ import { ApiError } from '../api/errors';
 import type { CompleteLessonResponse } from '../api/types';
 import type { KeyValueStore } from '../storage/cache';
 
-/** Retry table from PROPOSED-CONTRACT-ADDITIONS.md section 6.3. */
+/** Retry table. The server's lesson-complete call is natively idempotent, so a retry can never double count. */
 export const BACKOFF_MS = [5_000, 30_000, 120_000, 600_000] as const;
 export const MAX_ATTEMPTS = 20;
 const PREFIX = 'zd.syncq.v1.';
 
 export interface QueueItem {
-  /** Reused on every retry of this action. */
+  /** Local identity of this queued action (not sent to the server; completion is idempotent server-side). */
   idempotencyKey: string;
   courseKey: string;
   lessonKey: string;
@@ -39,7 +39,10 @@ export function decideAfterError(err: unknown, attempts: number): Decision {
       return { action: 'drop', reason: 'This lesson is no longer available.' };
     case 'validation':
       return { action: 'drop', reason: err.message };
+    case 'forbidden':
+      return { action: 'drop', reason: err.message || 'You are not enrolled in this course.' };
     case 'conflict':
+      return { action: 'drop', reason: err.message || 'This lesson is locked until the earlier lessons are complete.' };
     case 'rate_limited':
       return { action: 'retry', delayMs: Math.max(1, err.retryAfterSeconds ?? 1) * 1000 };
     default:

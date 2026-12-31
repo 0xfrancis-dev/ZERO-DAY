@@ -12,10 +12,11 @@ export default function Home() {
   const { user, certificateKeys, services, offlineSession, refreshMe } = useAuth();
   const router = useRouter();
   const career = useResource('career', () => services.career());
+  const progress = useResource('progress', () => services.progress());
   const rows = summaryRows(career.data?.summary);
 
   const refresh = async () => {
-    await Promise.all([career.reload(), refreshMe().catch(() => undefined)]);
+    await Promise.all([career.reload(), progress.reload(), refreshMe().catch(() => undefined)]);
   };
 
   return (
@@ -36,9 +37,21 @@ export default function Home() {
       </Card>
 
       <Card>
+        <H2>Continue learning</H2>
+        {progress.loading && <Body muted>Loading progress…</Body>}
+        {!progress.loading && progress.data && progress.data.enrollments.length === 0 && (
+          <Body muted>You are not enrolled in a course yet. Browse the Academy and enrol in one.</Body>
+        )}
+        {progress.data?.enrollments.slice(0, 3).map((e) => (
+          <Row key={e.course_key} label={e.course_title} value={`${e.progress.percent}%`} />
+        ))}
+        <Button title="Open Academy" variant="secondary" onPress={() => router.push('/(tabs)/academy')} />
+      </Card>
+
+      <Card>
         <H2>Career status</H2>
         {career.loading && <Body muted>Loading career status…</Body>}
-        {!career.loading && career.error && <Notice tone="bad">Career status is unavailable right now.</Notice>}
+        {!career.loading && career.error && <Notice tone="bad">Career status is unavailable right now (the game service may be offline).</Notice>}
         {!career.loading && !career.error && rows.length === 0 && (
           <Body muted>No career data yet. Play a mission in the game to start your career record.</Body>
         )}
@@ -58,6 +71,7 @@ export default function Home() {
         <Button title="Achievements" variant="secondary" onPress={() => router.push('/achievements')} />
         <Button title="Portfolio" variant="secondary" onPress={() => router.push('/portfolio')} />
         <Button title="Notifications" variant="secondary" onPress={() => router.push('/notifications')} />
+        <Button title="Community" variant="secondary" onPress={() => router.push('/community')} />
       </Card>
       <Text style={{ height: space.md }} />
     </Screen>

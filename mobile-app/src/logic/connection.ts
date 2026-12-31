@@ -19,7 +19,7 @@ export async function checkConnection(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const res = await fetchImpl(joinUrl(baseUrl, '/verify/ZD-CONNECTION-CHECK'), {
+    const res = await fetchImpl(joinUrl(baseUrl, '/certificates/verify/ZD-CONNECTION-CHECK'), {
       headers: { Accept: 'application/json' },
       signal: controller.signal,
     });

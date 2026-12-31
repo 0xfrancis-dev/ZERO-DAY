@@ -84,41 +84,68 @@ test('timeout is reported as offline-type error', async () => {
   await assert.rejects(() => api.request('/me'), (e: unknown) => e instanceof ApiError && e.kind === 'timeout' && e.isOffline);
 });
 
-test('services use documented paths and the answers body shape', async () => {
+test('services use the real backend paths and body shapes', async () => {
   const calls: Call[] = [];
   const api = new ApiClient({ ...base, fetchImpl: fakeFetch([{ status: 200, body: {} }], calls) });
   const s = createServices(api);
   await s.submitAssessment('cybersecurity-foundations-final', { '1': '1', '2': false });
   await s.promote();
-  assert.equal(calls[0]!.url, 'http://x.test/api/v1/academy/assessments/cybersecurity-foundations-final/submit');
+  await s.me();
+  await s.courseDetail('cybersecurity-foundations');
+  await s.enroll('cybersecurity-foundations');
+  await s.withdraw('cybersecurity-foundations');
+  await s.lesson('fnd-intro');
+  await s.verify('ZD-AAAA');
+  const urls = calls.map((c) => `${c.init.method} ${c.url.replace('http://x.test/api/v1', '')}`);
+  assert.deepEqual(urls, [
+    'POST /assessments/cybersecurity-foundations-final/submit',
+    'POST /career/promote',
+    'GET /profile',
+    'GET /courses/cybersecurity-foundations',
+    'POST /academy/courses/cybersecurity-foundations/enroll',
+    'DELETE /academy/courses/cybersecurity-foundations/enroll',
+    'GET /academy/lessons/fnd-intro',
+    'GET /certificates/verify/ZD-AAAA',
+  ]);
   assert.deepEqual(JSON.parse(String(calls[0]!.init.body)), { answers: { '1': '1', '2': false } });
-  assert.equal(calls[1]!.url, 'http://x.test/api/v1/game/promote');
-  assert.equal(calls[1]!.init.method, 'POST');
 });
 
-test('lesson completion sends Idempotency-Key, empty body and Retry-After is parsed', async () => {
+test('lesson completion is a bare idempotent POST (no Idempotency-Key, empty body); Retry-After is parsed', async () => {
   const calls: Call[] = [];
   const api = new ApiClient({ ...base, fetchImpl: fakeFetch([{ status: 200, body: {} }], calls) });
-  await createServices(api).completeLesson('c1', 'l1', '3f1c2b9e-7a64-4d0e-9d52-1b0f6f2d8a11');
+  await createServices(api).completeLesson('fnd-intro');
   const h = calls[0]!.init.headers as Record<string, string>;
-  assert.equal(h['Idempotency-Key'], '3f1c2b9e-7a64-4d0e-9d52-1b0f6f2d8a11');
-  assert.equal(calls[0]!.url, 'http://x.test/api/v1/academy/courses/c1/lessons/l1/complete');
+  assert.equal(h['Idempotency-Key'], undefined);
+  assert.equal(calls[0]!.url, 'http://x.test/api/v1/academy/lessons/fnd-intro/complete');
+  assert.equal(calls[0]!.init.method, 'POST');
   assert.equal(calls[0]!.init.body, '{}');
 
   const limited = (async () => new Response('{}', { status: 429, headers: { 'Retry-After': '7' } })) as unknown as typeof fetch;
   await assert.rejects(
-    () => new ApiClient({ ...base, getRetries: 0, fetchImpl: limited }).request('/me'),
+    () => new ApiClient({ ...base, getRetries: 0, fetchImpl: limited }).request('/profile'),
     (e: unknown) => e instanceof ApiError && e.kind === 'rate_limited' && e.retryAfterSeconds === 7,
   );
   const conflict = (async () => new Response('{}', { status: 409 })) as unknown as typeof fetch;
   await assert.rejects(() => new ApiClient({ ...base, fetchImpl: conflict }).request('/x', { method: 'POST', body: {} }), (e: unknown) => e instanceof ApiError && e.kind === 'conflict');
 });
 
-test('PATCH is never retried and portfolio visibility sends the documented body', async () => {
+test('PATCH is never retried and profile update sends the documented body', async () => {
   const calls: Call[] = [];
   const api = new ApiClient({ ...base, fetchImpl: fakeFetch(['throw', { status: 200, body: {} }], calls) });
-  await assert.rejects(() => createServices(api).setPortfolioVisibility(true));
+  await assert.rejects(() => createServices(api).updateProfile({ portfolio_visibility: 'public' }));
   assert.equal(calls.length, 1);
   assert.equal(calls[0]!.init.method, 'PATCH');
-  assert.equal(calls[0]!.init.body, '{"is_public":true}');
+  assert.equal(calls[0]!.url, 'http://x.test/api/v1/profile');
+  assert.equal(calls[0]!.init.body, '{"portfolio_visibility":"public"}');
+});
+
+test('notifications and community use page-based paging', async () => {
+  const calls: Call[] = [];
+  const s = createServices(new ApiClient({ ...base, fetchImpl: fakeFetch([{ status: 200, body: {} }], calls) }));
+  await s.notifications(2);
+  await s.communityPosts(3);
+  await s.createPost('Hello there', 'Body text');
+  assert.ok(calls[0]!.url.endsWith('/notifications?page=2&per_page=20'));
+  assert.ok(calls[1]!.url.endsWith('/community/posts?page=3&per_page=20'));
+  assert.deepEqual(JSON.parse(String(calls[2]!.init.body)), { title: 'Hello there', body: 'Body text' });
 });
