@@ -11,6 +11,7 @@ import {
   type StyleProp,
   type TextInputProps,
   type ViewStyle,
+  type TextStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { friendlyMessage } from '../api/errors';
@@ -68,7 +69,7 @@ export function H2({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Body({ children, muted, style }: { children: React.ReactNode; muted?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Body({ children, muted, style }: { children: React.ReactNode; muted?: boolean; style?: StyleProp<TextStyle> }) {
   return <Text style={[s.body, muted && { color: colors.textMuted }, style as object]}>{children}</Text>;
 }
 
