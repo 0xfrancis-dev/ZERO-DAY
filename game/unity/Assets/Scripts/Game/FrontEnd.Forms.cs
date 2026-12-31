@@ -102,7 +102,14 @@ namespace ZeroDay.Game
             Ui.Button(card, "Forgot password?", Corner.TopLeft, 40 + iw - 220f, 576, 220, 40, ButtonStyle.Link, () =>
                 Toast("Password reset is not available in the game yet. Use the ZERO//DAY website's account page.", true));
             SocialRow(card, 650f, iw);
-            Ui.Button(card, "PLAY OFFLINE AS GUEST", Corner.TopLeft, 40, 770, iw, 60, ButtonStyle.Secondary, () => { _formPassword = ""; BackOne(); Toast("Offline guest: progress stays on this device and promotions are provisional."); });
+            Ui.Button(card, "PLAY OFFLINE AS GUEST", Corner.TopLeft, 40, 770, iw, 60, ButtonStyle.Secondary, () => { _formPassword = ""; ChooseGuestFromForm(); });
+        }
+
+        private void ChooseGuestFromForm()
+        {
+            _pendingToast = "Playing offline as a guest. Progress stays on this device and promotions are provisional.";
+            _pendingToastError = false;
+            Go(() => _model.ResetTo(_inWorld ? FrontScreen.Pause : FrontScreen.Title));
         }
 
         // ---------- register ----------
@@ -175,12 +182,25 @@ namespace ZeroDay.Game
         private void BuildAccount(Transform parent)
         {
             var s = Session; var camp = s.Campaign;
-            var body = Frame(parent, "ACCOUNT", s.Online ? "Signed in" : "Playing offline");
+            Ui.Button(parent, "<", Corner.TopLeft, 60, 40, 64, 64, ButtonStyle.Secondary, BackOne).Label.fontSize = 34;
+            Txt(parent, "PLAYER PROFILE", 46, Theme.Text, TextAnchor.MiddleLeft, Corner.TopLeft, 150, 40, 900, 64, true, true);
+            string[] tabNames = { "BASIC", "BADGES", "HISTORY", "SETTINGS" };
+            FrontScreen[] tabTargets = { FrontScreen.Account, FrontScreen.Badges, FrontScreen.MissionSelect, FrontScreen.Settings };
+            for (int ti = 0; ti < tabNames.Length; ti++)
+            {
+                var target = tabTargets[ti]; bool active = ti == 0;
+                var tab = Ui.Button(parent, tabNames[ti], Corner.TopLeft, 60, 150 + ti * 100, 310, 80, ButtonStyle.Secondary, () => { if (target != FrontScreen.Account) Push(target); });
+                Tint(tab, active ? new Color(0.92f, 0.94f, 0.97f, 0.96f) : Theme.A(Theme.Panel, 0.9f), active ? Color.white : Theme.AccentDark, active ? Theme.Bg0 : Theme.Text);
+                tab.Label.fontSize = 28;
+                if (active) UiKit.Box(tab.transform, "Active", Theme.Amber, Corner.TopRight, 0, 0, 8, 80);
+            }
+            var body = UiKit.Node("Body", parent);
+            UiKit.Place(body, Corner.TopLeft, 410, 150, 1450, 770);
 
-            var profile = Card(body, Corner.TopLeft, 0, 0, 800, 640, false);
-            Txt(profile, "OPERATIVE PROFILE", 28, Theme.Accent, TextAnchor.UpperLeft, Corner.TopLeft, 30, 24, 700, 40, true, true);
+            var profile = Card(body, Corner.TopLeft, 0, 0, 690, 700, false);
+            Txt(profile, "OPERATIVE PROFILE", 28, Theme.Accent, TextAnchor.UpperLeft, Corner.TopLeft, 30, 24, 630, 40, true, true);
             Txt(profile, "CALLSIGN", 14, Theme.Dim, TextAnchor.LowerLeft, Corner.TopLeft, 30, 90, 300, 22, true, true);
-            var callsign = Ui.TextField(profile, "Your callsign", Corner.TopLeft, 30, 114, 740, false, 20);
+            var callsign = Ui.TextField(profile, "Your callsign", Corner.TopLeft, 30, 114, 630, false, 20);
             callsign.SetValue(camp.Profile.PlayerName);
             callsign.OnChanged = v =>
             {
@@ -188,43 +208,43 @@ namespace ZeroDay.Game
                 if (n.Length > 0) { camp.Profile.Story.PlayerName = n; camp.Profile.PlayerName = n; }
             };
             Txt(profile, "RANK", 14, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 210, 300, 22, true, true);
-            Txt(profile, camp.Profile.Rank.Title.ToUpperInvariant() + (camp.Profile.RankProvisional ? "  (PROVISIONAL)" : ""), 30, Theme.Amber, TextAnchor.UpperLeft, Corner.TopLeft, 30, 232, 740, 40, true, true);
+            Txt(profile, camp.Profile.Rank.Title.ToUpperInvariant() + (camp.Profile.RankProvisional ? "  (PROVISIONAL)" : ""), 30, Theme.Amber, TextAnchor.UpperLeft, Corner.TopLeft, 30, 232, 630, 40, true, true);
             Txt(profile, "BALANCE", 14, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 290, 300, 22, true, true);
-            Txt(profile, camp.Profile.Balance.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " credits (fictional)", 30, Theme.Text, TextAnchor.UpperLeft, Corner.TopLeft, 30, 312, 740, 40, true, true);
+            Txt(profile, camp.Profile.Balance.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " credits (fictional)", 30, Theme.Text, TextAnchor.UpperLeft, Corner.TopLeft, 30, 312, 630, 40, true, true);
             Txt(profile, s.Online
                 ? "Your scores, pay and promotions are verified by the server."
                 : "Offline: your progress stays on this device. Promotions earned offline stay provisional until a server confirms them.",
-                19, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 390, 740, 90);
+                19, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 390, 630, 90);
 
-            var acct = Card(body, Corner.TopLeft, 840, 0, 840, 640, false);
-            Txt(acct, "ONLINE ACCOUNT", 28, Theme.Accent, TextAnchor.UpperLeft, Corner.TopLeft, 30, 24, 700, 40, true, true);
+            var acct = Card(body, Corner.TopLeft, 730, 0, 720, 700, false);
+            Txt(acct, "ONLINE ACCOUNT", 28, Theme.Accent, TextAnchor.UpperLeft, Corner.TopLeft, 30, 24, 630, 40, true, true);
             if (s.Online)
             {
                 UiKit.Box(acct, "Dot", Theme.Good, Corner.TopLeft, 30, 92, 14, 14);
                 Txt(acct, "SIGNED IN", 20, Theme.Good, TextAnchor.UpperLeft, Corner.TopLeft, 54, 84, 300, 30, true, true);
-                Txt(acct, s.AccountName == "" ? "Loading..." : s.AccountName, 38, Theme.Text, TextAnchor.UpperLeft, Corner.TopLeft, 30, 124, 780, 50, true, true);
-                Txt(acct, "Server: " + (s.Backend.BaseUrl ?? ""), 17, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 182, 780, 26);
-                Txt(acct, "Your sign-in is stored encrypted on this device.", 17, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 210, 780, 26);
+                Txt(acct, s.AccountName == "" ? "Loading..." : s.AccountName, 38, Theme.Text, TextAnchor.UpperLeft, Corner.TopLeft, 30, 124, 650, 50, true, true);
+                Txt(acct, "Server: " + (s.Backend.BaseUrl ?? ""), 17, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 182, 650, 26);
+                Txt(acct, "Your sign-in is stored encrypted on this device.", 17, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 210, 650, 26);
                 bool cloud = GameConfig.CloudSaveApproved;
                 if (cloud)
                 {
                     Ui.Button(acct, "SYNC CLOUD SAVE", Corner.TopLeft, 30, 270, 360, 60, ButtonStyle.Secondary, () => s.SyncCloud(msg => Toast(msg)));
                     if (s.HasCloudConflict)
                     {
-                        Txt(acct, "Your PC and the cloud both changed. Pick one; the other is replaced.", 18, Theme.Amber, TextAnchor.UpperLeft, Corner.TopLeft, 30, 350, 780, 50);
-                        Ui.Button(acct, "KEEP THIS PC'S SAVE", Corner.TopLeft, 30, 410, 380, 56, ButtonStyle.Secondary, () => s.ResolveCloudConflict(true, msg => Toast(msg)));
-                        Ui.Button(acct, "USE THE CLOUD SAVE", Corner.TopLeft, 430, 410, 380, 56, ButtonStyle.Secondary, () => s.ResolveCloudConflict(false, msg => Toast(msg)));
+                        Txt(acct, "Your PC and the cloud both changed. Pick one; the other is replaced.", 18, Theme.Amber, TextAnchor.UpperLeft, Corner.TopLeft, 30, 350, 650, 50);
+                        Ui.Button(acct, "KEEP THIS PC'S SAVE", Corner.TopLeft, 30, 410, 315, 56, ButtonStyle.Secondary, () => s.ResolveCloudConflict(true, msg => Toast(msg)));
+                        Ui.Button(acct, "USE THE CLOUD SAVE", Corner.TopLeft, 430, 410, 315, 56, ButtonStyle.Secondary, () => s.ResolveCloudConflict(false, msg => Toast(msg)));
                     }
                 }
-                else Txt(acct, "Cloud save: not enabled yet. It needs a server route that is still awaiting approval.", 18, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 270, 780, 50);
+                else Txt(acct, "Cloud save: not enabled yet. It needs a server route that is still awaiting approval.", 18, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 270, 650, 50);
                 Ui.Button(acct, "SIGN OUT", Corner.BottomLeft, 30, 30, 360, 60, ButtonStyle.Danger, () => { s.Logout(); Toast("Signed out."); Go(() => { }); });
             }
             else
             {
-                Txt(acct, "Create an account or sign in to make your progress official. You keep playing either way.", 22, Theme.Text, TextAnchor.UpperLeft, Corner.TopLeft, 30, 90, 780, 90);
-                Ui.Button(acct, "SIGN IN", Corner.TopLeft, 30, 210, 780, 66, ButtonStyle.Primary, () => Push(FrontScreen.Login));
-                Ui.Button(acct, "CREATE ACCOUNT", Corner.TopLeft, 30, 292, 780, 62, ButtonStyle.Secondary, () => Push(FrontScreen.Register));
-                Txt(acct, "Social sign-in (Google, Microsoft, GitHub) is planned and appears on the sign-in screen once the server supports it.", 17, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 390, 780, 70);
+                Txt(acct, "Create an account or sign in to make your progress official. You keep playing either way.", 22, Theme.Text, TextAnchor.UpperLeft, Corner.TopLeft, 30, 90, 650, 90);
+                Ui.Button(acct, "SIGN IN", Corner.TopLeft, 30, 210, 650, 66, ButtonStyle.Primary, () => Push(FrontScreen.Login));
+                Ui.Button(acct, "CREATE ACCOUNT", Corner.TopLeft, 30, 292, 650, 62, ButtonStyle.Secondary, () => Push(FrontScreen.Register));
+                Txt(acct, "Social sign-in (Google, Microsoft, GitHub) is planned and appears on the sign-in screen once the server supports it.", 17, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 30, 390, 650, 70);
             }
         }
     }

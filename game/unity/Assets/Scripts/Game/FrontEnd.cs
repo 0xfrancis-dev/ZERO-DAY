@@ -140,7 +140,8 @@ namespace ZeroDay.Game
                 case FrontScreen.Splash: BuildSplash(_content); break;
                 case FrontScreen.Notice: BuildNotice(_content); break;
                 case FrontScreen.Loading: BuildLoading(_content); break;
-                case FrontScreen.Title: BuildTitle(_content, false); break;
+                case FrontScreen.Entry: BuildEntry(_content); break;
+                case FrontScreen.Title: BuildLobby(_content); break;
                 case FrontScreen.Pause: BuildTitle(_content, true); break;
                 case FrontScreen.Login: BuildLogin(_content); break;
                 case FrontScreen.Register: BuildRegister(_content); break;

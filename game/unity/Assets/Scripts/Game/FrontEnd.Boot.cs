@@ -236,7 +236,8 @@ namespace ZeroDay.Game
                 if (AnyInput() && _pendingChange == null)
                 {
                     AudioManager.Play(Sfx.Ok, 0.6f);
-                    Go(() => { _model.Advance(true); AudioManager.PlayMusic(MusicTrack.Menu); });
+                    bool signedIn = Session.Online;
+                    Go(() => { _model.Advance(true, signedIn); AudioManager.PlayMusic(MusicTrack.Menu); });
                 }
             }
         }

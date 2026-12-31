@@ -62,8 +62,12 @@ namespace ZeroDay.Engine.Tests
                 m.Push(FrontScreen.Login); Eq(FrontScreen.Splash, m.Current, "cannot push during boot");
                 Eq(FrontScreen.Notice, m.Advance(false), "first launch shows the notice");
                 Eq(FrontScreen.Loading, m.Advance(false), "then loading");
-                Eq(FrontScreen.Title, m.Advance(false), "then the title");
+                Eq(FrontScreen.Entry, m.Advance(false), "then the sign-in hub");
+                Check(!m.CanGoBack, "the hub is a root");
+                m.Push(FrontScreen.Login); Check(m.CanGoBack && m.Back() && m.Current == FrontScreen.Entry, "sign-in goes back to the hub");
+                m.ResetTo(FrontScreen.Title);
                 Check(!m.CanGoBack, "title is the root");
+                var signedIn = new FrontEndModel(); signedIn.Advance(true); Eq(FrontScreen.Title, signedIn.Advance(true, true), "signed-in players skip the hub");
                 m.Push(FrontScreen.Account); m.Push(FrontScreen.Login); m.Push(FrontScreen.Register);
                 Eq(4, m.Depth, "depth");
                 Check(m.CanGoBack && m.Back() && m.Current == FrontScreen.Login, "back to login");
@@ -75,7 +79,7 @@ namespace ZeroDay.Engine.Tests
                 Eq(FrontScreen.Loading, again.Advance(true), "accepted notice is skipped next time");
                 m.ResetTo(FrontScreen.Pause); m.Push(FrontScreen.Settings); Check(m.Back() && m.Current == FrontScreen.Pause, "pause menu is a root too");
                 foreach (FrontScreen s in Enum.GetValues(typeof(FrontScreen)))
-                    if (!FrontEndModel.IsBoot(s) && s != FrontScreen.Title) Check(FrontEndModel.Heading(s).Length > 0, "heading for " + s);
+                    if (!FrontEndModel.IsBoot(s) && s != FrontScreen.Title && s != FrontScreen.Pause || s == FrontScreen.Pause) Check(FrontEndModel.Heading(s).Length > 0, "heading for " + s);
             });
 
             Run("front-end: splash fade, loading progress and tips behave", () =>

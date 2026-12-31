@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ZeroDay.Engine.Presentation
 {
-    public enum FrontScreen { Splash, Notice, Loading, Title, Login, Register, Account, MissionSelect, Lab, Badges, Settings, Credits, Pause }
+    public enum FrontScreen { Splash, Notice, Loading, Entry, Title, Login, Register, Account, MissionSelect, Lab, Badges, Settings, Credits, Pause }
 
     /// <summary>
     /// The menu flow as plain logic: which screen is showing and where Back goes. The Unity side only draws the current screen.
@@ -24,14 +24,17 @@ namespace ZeroDay.Engine.Presentation
 
         public static bool IsBoot(FrontScreen s) { return s == FrontScreen.Splash || s == FrontScreen.Notice || s == FrontScreen.Loading; }
 
-        /// <summary>The next boot step: Splash -> Notice (first launch only) -> Loading -> Title.</summary>
-        public FrontScreen Advance(bool noticeAlreadyAccepted)
+        /// <summary>
+        /// The next boot step: Splash -> Notice (first launch only) -> Loading -> Entry (sign-in hub) -> Title.
+        /// Entry is skipped when the player is already signed in (<paramref name="skipEntry"/>).
+        /// </summary>
+        public FrontScreen Advance(bool noticeAlreadyAccepted, bool skipEntry = false)
         {
             switch (Current)
             {
                 case FrontScreen.Splash: Replace(noticeAlreadyAccepted ? FrontScreen.Loading : FrontScreen.Notice); break;
                 case FrontScreen.Notice: Replace(FrontScreen.Loading); break;
-                case FrontScreen.Loading: Replace(FrontScreen.Title); break;
+                case FrontScreen.Loading: Replace(skipEntry ? FrontScreen.Title : FrontScreen.Entry); break;
             }
             return Current;
         }
@@ -77,6 +80,7 @@ namespace ZeroDay.Engine.Presentation
                 case FrontScreen.Credits: return "CREDITS";
                 case FrontScreen.Pause: return "PAUSED";
                 case FrontScreen.Notice: return "BEFORE YOU PLAY";
+                case FrontScreen.Entry: return "WELCOME";
                 default: return "";
             }
         }

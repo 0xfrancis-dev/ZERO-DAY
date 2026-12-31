@@ -18,9 +18,8 @@ namespace ZeroDay.Game
         {
             var s = Session;
             var camp = s.Campaign;
-            BuildLogo(parent, 110, 70, 150, 1300);
-            Txt(parent, pause ? "P A U S E D" : "G H O S T   P R O T O C O L", 38, Theme.Amber, TextAnchor.UpperLeft, Corner.TopLeft, 118, 232, 1200, 50, true, true);
-            Txt(parent, "LEARN.  INVESTIGATE.  DEFEND.  ADVANCE.", 18, Theme.Dim, TextAnchor.UpperLeft, Corner.TopLeft, 120, 282, 1200, 28, true);
+            Txt(parent, "P A U S E D", 64, Theme.Text, TextAnchor.UpperLeft, Corner.TopLeft, 118, 120, 1200, 80, true, true);
+            UiKit.Box(parent, "PauseLine", Theme.Accent, Corner.TopLeft, 124, 205, 120, 5);
 
             // left: main menu
             float y = 350f;
