@@ -13,7 +13,17 @@ use App\Http\Controllers\Web\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('Home'))->name('home');
+Route::get('/', function () {
+    // Real counts from the database (fall back to nothing if it is not migrated yet).
+    try {
+        $stats = ['programmes' => \App\Models\Course::where('published', true)->count(), 'lessons' => \App\Models\Lesson::where('published', true)->count()];
+    } catch (\Throwable) {
+        $stats = null;
+    }
+    return Inertia::render('Home', ['stats' => $stats]);
+})->name('home');
+Route::get('game', fn () => Inertia::render('Game'))->name('game');
+Route::get('download', fn () => Inertia::render('Download', ['downloads' => collect(config('zeroday.downloads'))->map(fn ($v) => filled($v) ? $v : null)->all()]))->name('download');
 Route::get('portfolio/{slug}', function (string $slug) {
     $p = app(\App\Services\PortfolioService::class)->forSlug($slug);
     abort_if($p === null, 404);
