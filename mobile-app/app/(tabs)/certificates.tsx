@@ -1,5 +1,5 @@
 import React from 'react';
-import { Share, View } from 'react-native';
+import { Linking, Share, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/auth/AuthContext';
 import { Badge, Body, Button, Card, EmptyView, ErrorView, H1, H2, LoadingView, Row, Screen, StaleBanner } from '../../src/components/ui';
@@ -32,6 +32,14 @@ export default function Certificates() {
           <Row label="Issuer" value={c.issuer} />
           <Row label="Version" value={String(c.version)} />
           {c.skills && c.skills.length > 0 && <Body muted>Skills: {c.skills.join(', ')}</Body>}
+          {c.page_url ? (
+            <Button
+              title="Open certificate page"
+              onPress={() => {
+                void Linking.openURL(c.page_url!).catch(() => undefined);
+              }}
+            />
+          ) : null}
           <Button
             title="Share verification link"
             variant="secondary"

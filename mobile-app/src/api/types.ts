@@ -1,13 +1,23 @@
 /**
- * Typed models for the Laravel API v1.
- * Source: backend/laravel/API.md and routes/api.php in the audited source archive (zeroday-engine.zip).
- * These are NOT yet in shared/API_CONTRACT.md; see INTEGRATION-HANDOVER.md.
+ * Typed models for the Laravel API v1, matched to Agent 1's implemented backend
+ * (website branch: docs/API.md, routes/api.php, routes/game.php). The server is the only authority.
  */
+
+export interface UserProfile {
+  bio: string | null;
+  country_code: string | null;
+  portfolio_visibility: 'public' | 'private' | string;
+  /** '/portfolio/<slug>' once the owner has made the portfolio public, otherwise null. */
+  portfolio_path?: string | null;
+}
 
 export interface ApiUser {
   name: string;
   email: string;
   is_admin: boolean;
+  /** Not sent by register/login; present on GET /profile and /auth/me. */
+  email_verified?: boolean;
+  profile?: UserProfile;
 }
 
 export interface AuthResponse {
@@ -38,8 +48,6 @@ export interface LoginInput {
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 
 export interface AssessmentSummary {
-  id: number;
-  course_id: number;
   key: string;
   title: string;
   pass_percent: number;
@@ -48,7 +56,6 @@ export interface AssessmentSummary {
 }
 
 export interface Course {
-  id: number;
   key: string;
   title: string;
   description: string | null;
@@ -103,6 +110,9 @@ export interface Certificate {
   version: number;
   status: CertificateStatus;
   verify_url: string;
+  /** Website page and PDF links; null unless the certificate is active. */
+  page_url?: string | null;
+  pdf_url?: string | null;
 }
 
 export interface CertificatesResponse {
@@ -128,14 +138,28 @@ export interface VerifyResponse {
   revoked_at?: string;
 }
 
-/**
- * The engine's summary/profile shapes are not documented in the API contract.
- * The app treats `summary` as opaque display data and `profile` as an opaque, checksummed envelope it never edits.
- */
+/** The engine's `summary` is rendered generically; `profile` is an opaque, checksummed envelope the app never edits. */
+export interface LadderRank {
+  index: number;
+  key: string;
+  title: string;
+  monthly_salary: number;
+  requirements: Array<{ key: string; description: string }>;
+}
+
+export interface PromotionEntry {
+  from_rank: number;
+  to_rank: number;
+  provisional: boolean;
+  promoted_at: string;
+}
+
 export interface CareerResponse {
   career: string;
   summary: unknown;
   profile: unknown;
+  ladder: LadderRank[];
+  history: PromotionEntry[];
 }
 
 export interface PromoteResponse {
@@ -144,126 +168,185 @@ export interface PromoteResponse {
   profile: unknown;
 }
 
+export interface Mission {
+  mission_id: string;
+  title: string;
+  passed: boolean;
+  best_score: number;
+  attempts: number;
+  first_passed_at: string | null;
+}
+
+export interface MissionsResponse {
+  missions: Mission[];
+}
+
 export interface ApiErrorBody {
   message?: string;
   errors?: Record<string, string[]>;
 }
 
-/* ===== Owner-approved additions (PROPOSED-CONTRACT-ADDITIONS.md). Server support pending (Agent 1). ===== */
+/* ===== Learning (explicit enrolment, Markdown lessons) ===== */
+
+export type LessonKind = 'reading' | 'guided_exercise' | 'knowledge_check';
+export type LessonStatus = 'not_started' | 'in_progress' | 'completed';
 
 export interface LessonRef {
   key: string;
   title: string;
-  position: number;
+  kind: LessonKind | string;
   estimated_minutes: number | null;
-  completed: boolean;
+  required: boolean;
+  position: number;
+  status: LessonStatus | string;
+  assessment_key: string | null;
 }
 
 export interface CourseModule {
   key: string;
   title: string;
+  summary: string | null;
   position: number;
   lessons: LessonRef[];
 }
 
 export interface CourseProgress {
-  completed_lessons: number;
-  total_lessons: number;
+  required_total: number;
+  required_done: number;
   percent: number;
-  last_activity_at: string | null;
+  all_required_done: boolean;
   next_lesson_key: string | null;
 }
 
-export interface CourseAssessmentRef extends Omit<AssessmentSummary, 'id' | 'course_id'> {
-  unlocked?: boolean;
+export interface Enrollment {
+  status: string;
+  enrolled_at: string | null;
+  completed_at: string | null;
+}
+
+export interface FinalAssessmentRef {
+  key: string;
+  title: string;
+  pass_percent: number;
+  max_attempts: number;
+  unlocked: boolean;
+  passed: boolean;
 }
 
 export interface CourseDetail {
-  key: string;
-  title: string;
-  description: string | null;
-  difficulty: Difficulty | string;
-  skills: string[] | null;
-  modules: CourseModule[];
-  assessments: CourseAssessmentRef[];
+  course: { key: string; title: string; description: string | null; difficulty: Difficulty | string; skills: string[] | null };
+  enrollment: Enrollment | null;
   progress: CourseProgress;
+  modules: CourseModule[];
+  final_assessment: FinalAssessmentRef | null;
 }
 
 export type LessonBlock =
   | { type: 'heading'; text: string }
   | { type: 'paragraph'; text: string }
-  | { type: 'list'; items: string[] }
+  | { type: 'list'; items: string[]; ordered?: boolean }
   | { type: 'code'; language?: string; text: string }
-  | { type: 'callout'; tone?: string; text: string };
+  | { type: 'callout'; text: string };
 
 export interface LessonContent {
-  key: string;
+  lesson: {
+    key: string;
+    title: string;
+    kind: LessonKind | string;
+    /** Markdown. Rendered by src/logic/markdown.ts into safe native blocks; never as HTML. */
+    body: string;
+    estimated_minutes: number | null;
+    required: boolean;
+    version: number;
+    assessment_key: string | null;
+  };
+  status: LessonStatus | string;
+  module: { key: string; title: string } | null;
   course_key: string;
-  title: string;
-  position: number;
-  estimated_minutes: number | null;
-  blocks: Array<LessonBlock | { type: string; [k: string]: unknown }>;
-  completed: boolean;
-  previous_lesson_key: string | null;
-  next_lesson_key: string | null;
+  previous_key: string | null;
+  next_key: string | null;
 }
 
 export interface CompleteLessonResponse {
-  lesson_key: string;
-  completed: boolean;
-  already_completed: boolean;
+  status: string;
+  enrollment: Enrollment | null;
   progress: CourseProgress;
 }
 
 export interface ProgressRow {
   course_key: string;
-  title: string;
-  completed_lessons: number;
-  total_lessons: number;
-  percent: number;
-  last_activity_at: string | null;
-  assessment_passed: boolean;
-  certificate_public_id: string | null;
+  course_title: string;
+  enrollment: Enrollment | null;
+  progress: CourseProgress;
 }
 
 export interface ProgressResponse {
-  courses: ProgressRow[];
+  enrollments: ProgressRow[];
 }
 
 export interface Achievement {
   key: string;
   title: string;
   description: string;
-  earned_at: string;
-  source?: { type: string; ref: string };
+  /** null = not earned yet (shown as locked). */
+  awarded_at: string | null;
 }
 
 export interface AchievementsResponse {
   achievements: Achievement[];
 }
 
-export interface PortfolioResponse {
-  visibility: { is_public: boolean; public_slug: string | null };
-  headline: string | null;
-  certificates: Array<{ public_id: string; programme: string; issued_at: string; status: string; verify_url: string }>;
-  skills: string[];
-  projects: Array<{ id: string; title: string; summary: string | null; url: string | null }>;
-  achievements: Array<{ key: string; title: string; earned_at: string }>;
-  career: { rank_title?: string } | null;
+export interface PublicPortfolio {
+  name: string;
+  bio: string | null;
+  country_code: string | null;
+  certificates: Array<{ id: string; programme: string; skills: string[] | null; issued_at: string }>;
+  completed_programmes: string[];
+  achievements: Array<{ key: string; title: string; awarded_at: string }>;
+  disclaimer: string;
+}
+
+export interface ProfileUpdate {
+  name?: string;
+  bio?: string | null;
+  country_code?: string | null;
+  portfolio_visibility?: 'public' | 'private';
+}
+
+export interface Page<T> {
+  data: T[];
+  meta: { page: number; per_page: number; total: number; last_page: number };
 }
 
 export interface NotificationItem {
-  id: string;
+  id: number | string;
   type: string;
   title: string;
   body: string | null;
+  data: unknown;
+  read: boolean;
   created_at: string;
-  read_at: string | null;
-  link: { type: string; ref: string } | null;
 }
 
-export interface NotificationsResponse {
-  data: NotificationItem[];
-  next_cursor: string | null;
+export interface NotificationsResponse extends Page<NotificationItem> {
   unread_count: number;
+}
+
+export interface CommunityPost {
+  id: number;
+  parent_id: number | null;
+  title: string | null;
+  body: string;
+  author: string;
+  created_at: string;
+  reply_count?: number;
+}
+
+export interface CommunityThread {
+  post: CommunityPost;
+  replies: CommunityPost[];
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
 }

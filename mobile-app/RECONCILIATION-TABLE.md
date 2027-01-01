@@ -1,3 +1,5 @@
+> **UPDATE (31 Dec 2026).** The owner approved mapping archive routes onto the contract groups, and Agent 1 built that mapping (`website/docs/ROUTE-MAPPING.md`). The mobile app now uses the REAL routes (`/profile`, `/courses`, `/certificates/verify/{id}`, `/career`, `/career/promote`, `/game/missions`, ...). The recommendation below to keep archive routes is overridden by what was built. Remaining action for Agent 3: change the Unity `BackendClient` paths `/game/career` and `/game/promote` to `/career` and `/career/promote`.
+
 # Contract reconciliation table (for owner decision)
 
 **Status: DRAFT FOR REVIEW. Nothing here changes `shared/SHARED-CONTRACT.md` or `shared/API_CONTRACT.md`.** Only the owner can amend them.

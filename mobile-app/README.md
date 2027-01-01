@@ -3,21 +3,26 @@
 React Native + Expo (Expo Router) + TypeScript client for Android and iOS. It is a client of the shared Laravel API: it keeps no
 competing user database and never awards certificates, ranks, scores or salary on the device.
 
-**Status: first milestone; owner reports it compiles and runs in Expo.** Read `STATUS.md` for exactly what was and was not verified.
+**Status:** realigned (31 Dec 2026) to the real backend on the `website` branch. Unit tests pass; screens are untested until run on a device. Read `STATUS.md` for exactly what was and was not verified, and `BACKEND-RUN-GUIDE.md` to start the server.
 
 ## What is in the app
 
 | Screen | Route | Endpoints used |
 |---|---|---|
-| Sign in / Create account | `app/(auth)/login`, `register` | `POST /auth/login`, `POST /auth/register` |
-| Home dashboard | `app/(tabs)/index` | `GET /me`, `GET /game/career` |
-| Academy catalogue | `app/(tabs)/academy` | `GET /academy/courses` |
-| Course detail | `app/course/[key]` | `GET /academy/courses` |
-| Assessment (take and submit) | `app/assessment/[key]` | `GET /academy/assessments/{key}`, `POST .../submit` |
+| Sign in / Create account / Forgot password | `app/(auth)/*` | `POST /auth/login`, `/auth/register`, `/auth/forgot-password` |
+| Home dashboard | `app/(tabs)/index` | `GET /profile`, `GET /academy/progress`, `GET /career` |
+| Academy catalogue | `app/(tabs)/academy` | `GET /courses` |
+| Course (enrol, modules, final assessment) | `app/course/[key]` | `GET /courses/{key}`, `POST/DELETE /academy/courses/{key}/enroll` |
+| Lesson reader | `app/lesson/[course]/[lesson]` | `GET /academy/lessons/{key}`, `POST .../complete` (offline queue) |
+| Assessment | `app/assessment/[key]` | `GET /assessments/{key}`, `POST .../submit` |
 | Certificates | `app/(tabs)/certificates` | `GET /certificates` |
-| Public verification | `app/verify` | `GET /verify/{publicId}` (no auth) |
-| Career + promotion review | `app/(tabs)/career` | `GET /game/career`, `POST /game/promote` |
-| Profile / sign out | `app/(tabs)/profile` | `POST /auth/logout`, `GET /me` |
+| Public verification | `app/verify` | `GET /certificates/verify/{publicId}` (no auth) |
+| Career, ladder, missions | `app/(tabs)/career` | `GET /career`, `POST /career/promote`, `GET /game/missions` |
+| Profile (edit, email status) | `app/(tabs)/profile` | `GET/PATCH /profile`, `POST /auth/email/resend`, `POST /auth/logout` |
+| Achievements | `app/achievements` | `GET /profile/achievements` |
+| Portfolio | `app/portfolio` | `PATCH /profile`, `GET /portfolio/{slug}` |
+| Notifications | `app/notifications` | `GET /notifications`, `POST .../read`, `POST /read-all` |
+| Community | `app/community/*` | `GET/POST /community/posts`, replies, report |
 
 All paths are under `/api/v1` and are defined once in `src/api/services.ts`. Models are in `src/api/types.ts`.
 
@@ -82,7 +87,8 @@ iPhone: follow `IPHONE-DEV-GUIDE.md` (Expo Go from Windows, no Mac needed). Andr
 ## Contract documents (proposals only, shared contracts untouched)
 
 - `RECONCILIATION-TABLE.md`: the 8 mismatches between the shared contracts and the archive's real routes, with a recommended authoritative route and the impact on each agent.
-- `PROPOSED-CONTRACT-ADDITIONS.md`: proposed lessons, progress, achievements, portfolio, notifications and idempotency endpoints. Not approved, not implemented.
+- `PROPOSED-CONTRACT-ADDITIONS.md`: superseded history; Agent 1's implemented API is authoritative.
+- `BACKEND-RUN-GUIDE.md`: how to run the Laravel server for phone testing.
 
 ## Server support still needed
 

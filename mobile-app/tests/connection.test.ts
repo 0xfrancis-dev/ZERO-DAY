@@ -37,6 +37,6 @@ test('hits the documented public route without a token', async () => {
     return new Response('{"status":"unknown"}', { status: 404 });
   }) as unknown as typeof fetch;
   await checkConnection('http://x.test/', f);
-  assert.equal(url, 'http://x.test/api/v1/verify/ZD-CONNECTION-CHECK');
+  assert.equal(url, 'http://x.test/api/v1/certificates/verify/ZD-CONNECTION-CHECK');
   assert.equal((headers as Record<string, string>).Authorization, undefined);
 });

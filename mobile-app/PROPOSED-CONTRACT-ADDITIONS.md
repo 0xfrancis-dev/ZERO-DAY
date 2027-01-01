@@ -1,3 +1,5 @@
+> **SUPERSEDED (31 Dec 2026).** Agent 1 implemented the backend on the `website` branch (see `website/docs/API.md`) with different routes and shapes (explicit enrolment, Markdown lessons, natively idempotent completion, page-based pagination, `/profile` for portfolio visibility, `/profile/achievements`). The mobile app now follows that real API. This file is kept only as history; do not implement from it.
+
 # Proposed API additions for review
 
 **Status (21 Dec 2026): owner replied "I approve". Interpreted as approval to implement the MOBILE CLIENT side using the default answers listed in section 10. Still NOT published into `/shared`, and NOT implemented on the backend (Agent 1). Until the backend ships these routes the app shows "Not available yet" (404 handled).**

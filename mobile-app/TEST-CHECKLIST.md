@@ -23,13 +23,8 @@ Scan the QR with Expo Go (same Wi-Fi). `--clear` makes sure the new `.env` is pi
 3. Install the APK from the link EAS prints.
 The `test` profile (only) allows plain-HTTP traffic so the APK can reach a LAN server. `preview` and `production` do not, and need `https://`.
 
-## B. Prepare the dev server (Agent 1 side)
-```powershell
-php artisan migrate
-php artisan db:seed --class=AcademySeeder      # sample programmes + one SAMPLE assessment (placeholder content)
-php artisan serve --host=0.0.0.0 --port=8000
-```
-Allow port 8000 on Windows Firewall (Private network). The archive seeder content is placeholder only; certificates earned in testing are test data.
+## B. Prepare the dev server
+Follow `BACKEND-RUN-GUIDE.md` (checkout the `website` branch, `composer install`, `migrate --seed`, `php artisan serve --host=0.0.0.0 --port=8000`). Register a throwaway test user inside the app. Certificates earned in testing are test data.
 
 ## C. Test cases
 
@@ -65,24 +60,28 @@ Mark each **Pass / Fail** and attach a screenshot for every Fail.
 | 26 | Accessibility | Larger system font size; TalkBack on | Text readable; buttons announced with names |
 | 27 | Startup | Cold start | Loading screen then content in a few seconds |
 
-## C2. Approved additions (the server may not provide these yet)
-
-On a server WITHOUT the new routes the expected result is a friendly "Not available yet" and the old basic course view. On a server WITH them, check the real behaviour.
+## C2. Learning, community and profile (real backend)
 
 | # | Area | Steps | Expected |
 |---|---|---|---|
-| 28 | Course detail fallback | Open a course on a server without course-detail | Basic view + note "Lessons ... not available yet"; assessments still work |
-| 29 | Lessons | (new server) open a course > lesson | Headings, text, lists, code blocks (display only), callouts render; unknown blocks ignored |
-| 30 | Complete lesson | Tap Mark lesson complete | "Progress saved on the server"; course % comes from the server |
-| 31 | Complete twice | Complete the same lesson again (reload and retry) | "Already completed"; progress unchanged |
-| 32 | Offline completion | Airplane mode > Mark complete | Badge/notice "Pending sync", not counted in the server % |
-| 33 | Sync on reconnect | Turn airplane mode off, wait or tap Sync now | Pending clears; progress increases once (not twice) |
-| 34 | Lost response | (server dev) complete a lesson while killing the connection after the server processed it, then retry | Same Idempotency-Key replayed; progress increases once |
-| 35 | Sign-out clears queue | With a pending item, Sign out | Queue removed; signing in as another account shows no pending item |
-| 36 | Expired token with pending item | Revoke the token, open app | Sign-in screen; after signing in as the SAME user the item syncs |
-| 37 | Achievements | Home > Achievements | List, or "Not available yet" / "No achievements yet" |
-| 38 | Portfolio | Home > Portfolio, toggle public | Switch changes only after server confirms; offline: toggle disabled |
-| 39 | Notifications | Home > Notifications, tap one, Mark all read | Marked only after server confirms; Load more works |
+| 28 | Enrol | Academy > a course > Enrol | Badge ENROLLED; lessons become tappable; Withdraw works |
+| 29 | Lessons | Open a lesson | Headings, text, lists, code (display only), quotes render; no raw HTML or links |
+| 30 | Complete lesson | Mark lesson complete | "Progress saved on the server"; % comes from the server |
+| 31 | Complete twice | Complete the same lesson again | No double count; progress unchanged |
+| 32 | Not enrolled | Withdraw, then open a lesson | "You need to enrol" message, no crash |
+| 33 | Offline completion | Airplane mode > Mark complete | "Pending sync", not counted in the server % |
+| 34 | Sync on reconnect | Airplane mode off | Pending clears; progress rises once |
+| 35 | Sign-out clears queue | With a pending item, Sign out | Queue removed |
+| 36 | Knowledge check | Open a "check" lesson | Button opens its assessment; no manual complete |
+| 37 | Final assessment locked | Before finishing required lessons | Shows locked with reason |
+| 38 | Email verification | Profile shows "Email verified: No"; tap Resend | Confirmation; mail text appears in the server log |
+| 39 | Edit profile | Change name and bio, Save | "Profile saved"; shown after refresh |
+| 40 | Forgot password | Sign-in > Forgot password | Neutral confirmation message |
+| 41 | Portfolio | Profile > Portfolio, toggle public | Changes only after the server confirms; link appears; preview shows name, certificates |
+| 42 | Achievements | Profile > Achievements | Earned and locked lists |
+| 43 | Notifications | Open, tap one, Mark all read, Load more | Marked only after server confirms |
+| 44 | Community | Open, read a thread, reply, report; post with unverified email | Works; unverified post shows the server's message |
+| 45 | Career and missions | Career tab | Ladder, history, six missions; if the game service is down a clear notice, not a crash |
 
 ## D. What to send back
 For each failure: test number, a screenshot, phone model + Android version, Expo Go or APK, and any red error text. Do not include passwords or tokens in screenshots.
