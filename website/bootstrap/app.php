@@ -21,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
         $middleware->web(append: [HandleInertiaRequests::class]);
+        // Behind the Netlify proxy the client address and https scheme arrive in forwarded headers.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // The API always answers in JSON ({"message": ..., "errors": {...}}), even when a client forgets the Accept header.

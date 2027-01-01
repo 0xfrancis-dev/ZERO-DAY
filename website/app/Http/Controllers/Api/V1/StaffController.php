@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\CommunityService;
 use App\Services\NotificationService;
+use App\Services\SettingsService;
 use App\Support\Page;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -116,6 +117,37 @@ class StaffController extends Controller
     {
         $data = $request->validate(['title' => ['required', 'string', 'min:3', 'max:160'], 'body' => ['required', 'string', 'min:3', 'max:500']]);
         return response()->json(['recipients' => $notifications->broadcast(strip_tags($data['title']), strip_tags($data['body']), $request->user())], 201);
+    }
+
+    // ---- integrations (settings.manage) ----
+
+    public function settings(SettingsService $settings): JsonResponse
+    {
+        return response()->json([
+            'settings' => $settings->status(),
+            'redirect_uris' => ['google' => url('/auth/google/callback'), 'facebook' => url('/auth/facebook/callback')],
+            'mail_driver' => config('mail.default'),
+        ]);
+    }
+
+    public function updateSettings(Request $request, SettingsService $settings): JsonResponse
+    {
+        $data = $request->validate(['values' => ['required', 'array', 'max:40']]);
+        return $this->guard(fn () => $settings->update($data['values'], $request->user()->id) + ['message' => 'Saved.']);
+    }
+
+    /** Sends a real message through the configured mail settings so the owner learns immediately whether they work. */
+    public function testMail(Request $request): JsonResponse
+    {
+        $data = $request->validate(['to' => ['required', 'email', 'max:190']]);
+        try {
+            \Illuminate\Support\Facades\Mail::raw('This is a test message from ZERO//DAY. If you can read it, email sending works.', fn ($m) => $m->to($data['to'])->subject('ZERO//DAY email test'));
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'The email could not be sent: ' . mb_substr($e->getMessage(), 0, 200)], 422);
+        }
+        AuditLog::record($request->user()->id, 'settings.test_mail', 'settings', null);
+        return response()->json(['message' => config('mail.default') === 'log' ? 'No SMTP server is configured, so the message was written to the log file only.' : 'Test email sent. Check the inbox (and spam).']);
     }
 
     // ---- community moderation ----

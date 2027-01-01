@@ -1,48 +1,28 @@
 # ZERO//DAY — PROJECT STATUS
-**Status basis:** source archive audit recorded 20 December 2026. This is an audit snapshot, not a claim that the current GitHub scaffold contains the audited source. Re-audit the exact source tree before release.
+**Updated 2027-01-01 on branch `integration`** (website + mobile-app + game merged, no conflicts). Supersedes the 2026-12-20 audit snapshot. Only checks marked "run" were actually executed. Everything else is unverified.
 
-## Website / Laravel backend
-### Confirmed present in audited source
-- Partial Laravel integration/backend components exist under `backend/laravel`.
-- Laravel-side components are not a complete public website or complete production backend.
-### Partially done / needs verification
-- Backend integration and domain components exist, but full authentication, API completeness, authorisation, persistence, deployment and cross-product flows have not been verified end-to-end.
-- Social login/email verification and certificate PDF/QR were identified as unfinished.
-### Not complete / not evidenced
-- Complete React + Inertia + Tailwind website UI and responsive public pages.
-- Complete Academy LMS, assessments, certificate lifecycle, public portfolio, community and admin experience.
-- Full API documentation, security review, deployment and production operations.
-### Testing
-- No full Laravel build, full website build, or end-to-end integration test was confirmed by the audit.
+## Website / Laravel backend (Agent 1)  — code complete, Laravel suite NOT run by me
+**Present:** Academy (programmes, lessons, quizzes, assessments), certificates with PDF + QR and public verification, achievements, public portfolio, community with moderation, notifications, cloud saves (versioned, 409 on conflict), career/mission/promotion/salary records, roles and permissions, admin UI, password reset, email verification, Google/Facebook login, Sanctum API for apps, game routes (`routes/game.php`, need the .NET verifier), encrypted **Integrations settings in the database** (Google/Facebook keys, SMTP, download links; `docs/KEYS-GUIDE.md`), cinematic public site (Home, Game, Download, Academy, Verify), installable web app (manifest, service worker, offline page), Netlify proxy config and `docs/DEPLOYMENT.md`.
+**Run:** `php tests/Domain/run.php` → 105 passed, 0 failed, 1 skipped (.NET round trip). `php -l` on all PHP. `npm run build`. Certificate PDF passes `qpdf --check`; its QR decoded from the rendered page. Home, Game and Download pages screenshotted at 1440 and 390 px: no horizontal scroll, no console errors.
+**NOT run by me:** `composer install`, `php artisan migrate`, `php artisan test` (Packagist is unreachable in my sandbox; the owner ran install and migrate locally with a green build), feature tests for the new settings endpoints (none written yet), real OAuth, real email, the PHP-to-.NET round trip.
+**Needs the owner:** keys (see `docs/KEYS-GUIDE.md`), a PHP host (Netlify cannot run PHP), first admin via `php artisan zeroday:make-admin`.
 
-## Mobile application
-### Confirmed present
-- No completed React Native / Expo mobile application was found in the audited source.
-### Partially done
-- Shared product concepts and integration expectations are documented; these do not constitute a working app.
-### Not started / not evidenced
-- Expo app structure, navigation, authentication, dashboard, Academy screens, quizzes, certificate views, portfolio, notifications, offline support, EAS configuration and device tests.
-### Testing
-- No mobile build or device test was confirmed.
+## Mobile app (Agent 2)  — code complete, never run on a device
+Expo / React Native, 84 files. Run: `npm run check` (type-check clean after Agent 1 fixed 21 type errors) and 54/54 tests. No APK has been built, no device test. Build steps in `mobile-app/BACKEND-RUN-GUIDE.md` and `docs/KEYS-GUIDE.md`. iPhone: web app only (no Apple developer account).
 
-## Game / C# engine
-### Confirmed present in audited source
-- Substantial canonical C# engine under `src/ZeroDay.Engine`.
-- Unity project includes a synchronized engine copy under `Assets/Scripts/Engine`.
-- .NET 8 verifier project under `backend/verifier/ZeroDay.Verifier`, referencing the canonical engine source.
-- Engine includes command parsing, simulated filesystem, beginner/advanced modes, history/tab completion, six missions, scoring/evidence, dialogue/story state, career rank/salary/promotion logic, and local save/load.
-### Partially done / needs verification
-- Unity integration, scene/gameplay completeness, API connectivity, cloud saves, authentication, visual/audio polish, performance and full campaign integration require fresh verification.
-- Keep `src/ZeroDay.Engine` canonical; prevent drift with the Unity copy.
-### Not complete / not evidenced
-- Fully integrated public release build, complete open world/campaign, all planned locations and characters, full cross-platform account/progression sync, production deployment and release validation.
-### Testing
-- The archive README reports 86 engine tests and PHP domain tests. These claims were not independently executed during the audit and must be rerun before being marked verified. No complete Unity build or end-to-end ecosystem test was confirmed.
+## Game (Agent 3)  — engine verified, Unity never opened
+Run (per `game/STATUS.md`, Agent 3): engine tests 110/0. Run by Agent 1: `game/tools/check-sync.sh` OK. **No Unity compile, no scene seen on screen, no player build.** Music, voices, models are code-generated stand-ins. The game says social sign-in and cloud save are disabled because the server lacked those routes; the website now provides social login (web redirect flow), cloud saves and game routes, so the game side needs to be reconciled and switched on by Agent 3 or the owner (`game/docs/PROPOSED-*.md`).
+**Download:** Windows ZIP only, and only after someone builds it in Unity 2021.3 LTS.
 
 ## Shared integration
-- Intended architecture: Laravel is authoritative for identity, learning, assessments, certificates, achievements, career progression and cloud-save records.
-- Cross-platform account flow and full website/mobile/game synchronisation are not verified as complete.
-- The current GitHub repository was scaffolded with README, architecture, agent instructions, API contract and product folders. Do not confuse this documentation scaffold with the audited source archive.
+Laravel is authoritative for identity, learning, certificates, achievements, career and cloud saves. The .NET verifier is authoritative for score, rank and promotion. End-to-end (app or game against a running server) has NOT been tested.
+
+## Known gaps, in priority order
+1. Run `php artisan test` locally and fix anything it finds.
+2. Build the Android APK (EAS) and the Windows game; publish as GitHub Releases; paste links in Admin > Integrations.
+3. Enter Google, Facebook and SMTP keys; test register, verify and social login on the deployed address.
+4. Unity first-open fixes and a visual pass (Agent 3).
+5. Qualified review of lesson content before the "reviewed" banner is removed.
 
 ## Definition of done
 A feature is DONE only when its implementation exists, configuration is documented, relevant automated/manual tests pass, and evidence is recorded. Mark items PARTIAL when code exists but integration or testing is incomplete. Mark NOT STARTED when no implementation is present. Update this file with commit references and actual test commands/results after each milestone.

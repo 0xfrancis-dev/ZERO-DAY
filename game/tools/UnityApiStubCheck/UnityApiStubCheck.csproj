@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the Unity scripts against hand-written stubs of the Unity API (Stubs.cs).
+       Catches typos and type errors in our code without Unity. It does NOT prove the real Unity API matches. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework><OutputType>Library</OutputType><LangVersion>11.0</LangVersion><Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>CS0649;CS0169;CS0414;CS0067</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Stubs.cs" />
+    <Compile Include="..\..\src\ZeroDay.Engine\**\*.cs" Exclude="..\..\src\ZeroDay.Engine\obj\**;..\..\src\ZeroDay.Engine\bin\**" />
+    <Compile Include="..\..\unity\Assets\Scripts\Game\*.cs" />
+    <Compile Include="..\..\unity\Assets\Scripts\Editor\*.cs" />
+  </ItemGroup>
+</Project>

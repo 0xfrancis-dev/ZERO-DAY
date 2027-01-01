@@ -7,8 +7,8 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const icon =
   (name: IconName) =>
-  ({ color, size }: { color: string; size: number }) =>
-    <Ionicons name={name} color={color} size={size} />;
+  ({ color, size }: { color: import("react-native").ColorValue; size: number }) =>
+    <Ionicons name={name} color={String(color)} size={size} />;
 
 export default function TabsLayout() {
   return (

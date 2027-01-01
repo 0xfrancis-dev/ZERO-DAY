@@ -16,3 +16,8 @@ createInertiaApp({
     },
     progress: { color: '#22d3ee' },
 });
+
+// Offline page and installable web app. Only in production builds so development hot-reload is never cached.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

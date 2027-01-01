@@ -17,6 +17,7 @@ require __DIR__ . '/../../app/Domain/Academy/AchievementRules.php';
 require __DIR__ . '/../../app/Domain/Certificates/QrCode.php';
 require __DIR__ . '/../../app/Domain/Certificates/CertificatePdf.php';
 require __DIR__ . '/../../app/Domain/Auth/SocialLinkPolicy.php';
+require __DIR__ . '/../../app/Domain/Settings/SettingsCatalog.php';
 require __DIR__ . '/../../app/Domain/Community/PostSanitizer.php';
 require __DIR__ . '/../../app/Domain/RuleViolation.php';
 require __DIR__ . '/../../app/Domain/Game/CloudSavePolicy.php';
@@ -29,6 +30,7 @@ use App\Domain\Academy\AchievementRules;
 use App\Domain\Certificates\CertificateSigner;
 use App\Domain\Certificates\PublicIdGenerator;
 use App\Domain\Auth\SocialLinkPolicy;
+use App\Domain\Settings\SettingsCatalog;
 use App\Domain\Certificates\CertificatePdf;
 use App\Domain\Certificates\QrCode;
 use App\Domain\Community\PostSanitizer;
@@ -309,6 +311,22 @@ $ladder = require __DIR__ . '/../../database/seeders/Content/career-ladder.php';
 $sal = array_column($ladder, 'salary');
 check(count($ladder) === 6 && $sal === [1800, 2600, 3500, 4800, 6200, 8000], 'Career: six ranks with rising fictional salaries');
 check(array_column($ladder, 'index') === [0, 1, 2, 3, 4, 5] && $ladder[0]['requirements'] === [], 'Career: indexes are 0-5 and the first rank needs nothing');
+
+// ---------- integration settings catalogue ----------
+check(SettingsCatalog::validate('google.client_id', '1234567890-abc.apps.googleusercontent.com') === null, 'Settings: a realistic Google client id is accepted');
+check(SettingsCatalog::validate('google.client_id', 'has spaces') !== null && SettingsCatalog::validate('facebook.client_id', 'abc') !== null, 'Settings: malformed ids are refused');
+check(SettingsCatalog::validate('downloads.android_apk', 'http://insecure.example/app.apk') !== null, 'Settings: download links must be https');
+check(SettingsCatalog::validate('downloads.android_apk', 'javascript:alert(1)') !== null, 'Settings: javascript: links are refused');
+check(SettingsCatalog::validate('downloads.android_apk', 'https://github.com/o/r/releases/download/v1/app.apk') === null, 'Settings: an https release link is accepted');
+check(SettingsCatalog::validate('mail.from_address', 'not-an-email') !== null && SettingsCatalog::validate('mail.from_address', 'hello@example.com') === null, 'Settings: from address must be an email');
+check(SettingsCatalog::validate('mail.from_name', "Evil\r\nBcc: x@y.z") !== null, 'Settings: header-injection in the from name is refused');
+check(SettingsCatalog::validate('nope', 'x') === 'Unknown setting.', 'Settings: unknown keys are refused');
+check(SettingsCatalog::mask('abcdefghijklmnop') === '••••mnop' && SettingsCatalog::mask('short') === '••••', 'Settings: masks reveal at most 4 characters of a long secret');
+check(SettingsCatalog::configValue('mail.port', '587') === 587 && SettingsCatalog::configValue('mail.encryption', 'ssl') === 'smtps' && SettingsCatalog::configValue('mail.encryption', 'tls') === null, 'Settings: values are converted to the shape Laravel expects');
+$secrets = array_keys(array_filter(SettingsCatalog::all(), fn ($d) => $d['secret']));
+sort($secrets);
+check($secrets === ['facebook.client_secret', 'google.client_secret', 'mail.password'], 'Settings: exactly the three secrets are marked secret');
+foreach (['app.key', 'certificate_keys.secret', 'db.password'] as $never) { check(!SettingsCatalog::exists($never), "Settings: $never can never be stored in the database"); }
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

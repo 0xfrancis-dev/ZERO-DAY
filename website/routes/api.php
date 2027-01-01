@@ -95,6 +95,9 @@ Route::prefix('v1')->group(function () {
             Route::post('certificates/{publicId}/reissue', [AdminController::class, 'reissue'])->middleware('permission:certificates.manage');
             Route::get('audit-log', [StaffController::class, 'auditLog'])->middleware('permission:audit.view');
             Route::post('notifications/broadcast', [StaffController::class, 'broadcast'])->middleware(['permission:notifications.broadcast', 'throttle:5,1']);
+            Route::get('settings', [StaffController::class, 'settings'])->middleware('permission:settings.manage');
+            Route::put('settings', [StaffController::class, 'updateSettings'])->middleware(['permission:settings.manage', 'throttle:20,1']);
+            Route::post('settings/test-mail', [StaffController::class, 'testMail'])->middleware(['permission:settings.manage', 'throttle:5,1']);
             Route::get('community/reports', [StaffController::class, 'reports'])->middleware('permission:community.moderate');
             Route::post('community/reports/{id}/resolve', [StaffController::class, 'resolveReport'])->whereNumber('id')->middleware('permission:community.moderate');
             Route::put('community/posts/{id}/status', [StaffController::class, 'setPostStatus'])->whereNumber('id')->middleware('permission:community.moderate');

@@ -1,0 +1,21 @@
+# Netlify is the public front door. It cannot run PHP, so every request is
+# proxied to the PHP host that runs Laravel (see docs/DEPLOYMENT.md).
+# BEFORE DEPLOYING: replace YOUR-PHP-HOST.example with your real Laravel host (https only).
+
+[build]
+  publish = "netlify-public"
+  command = "echo 'static shell only; the app is served by the PHP host'"
+
+[[redirects]]
+  from = "/*"
+  to = "https://YOUR-PHP-HOST.example/:splat"
+  status = 200
+  force = true
+  headers = { X-Forwarded-Host = "zeroday.netlify.app" }
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
